@@ -69,4 +69,19 @@ export default [
     imageAlt:
       "The comparison site: the same fitness landing page by Opus 5.5 at low effort (2:17) left of the drag divider and at ultracode (2:33:47) right of it.",
   },
+  {
+    id: "scanworth",
+    title: "Scanworth — Resale prices from a photo, with AI",
+    summary:
+      "A mobile app that identifies a second-hand item from its photos and estimates its resale price from listings on Turkish second-hand marketplaces.",
+    problem:
+      "Pricing a used item means working out exactly what it is and then searching several marketplaces by hand for comparable listings.",
+    built:
+      "Sole developer. I set the design system in Pencil, connected to Claude Code over MCP, and wrote a PRD and a development plan first. Photos go to a server where an agent on the OpenAI API (GPT-4.1 with web search, structured JSON output) reads brand, model and variant from logos, labels and packaging, searches sahibinden.com, dolap.com, letgo and Trendyol, keeps only used listings with real URLs and returns a price range, similar listings and a median. Scans cost credits; the home screen shows credits left, recent scans and an inventory.",
+    result:
+      "Built live in three hours as one of eight contestants on Komünite’s live-streamed Vibecoderlar Yarışıyor #3, April 2026; I opened a waitlist at scanworth.app on stream and viewers signed up from the chat.",
+    cta: { demo: "Watch the live pitch (TR)" },
+    imageAlt:
+      "Scanworth on the stream: the scanworth.app waitlist page, “Snap it. Price it. Sell it.”, beside the iOS Simulator showing Apple AirPods Max valued at 17,300 TL with similar sahibinden listings.",
+  },
 ];

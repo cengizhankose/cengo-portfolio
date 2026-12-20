@@ -69,16 +69,17 @@ describe.each([
     );
   });
 
-  it("shows exactly the three featured cases in order (FE-04, DSG-08, ANL-11)", () => {
+  it("shows exactly the four featured cases in order (FE-04, DSG-08, ANL-11)", () => {
     renderPage(path);
 
     expect(cards().map((card) => card.dataset.projectId)).toEqual([
       "salesgym",
       "farmin",
       "effort_lab",
+      "scanworth",
     ]);
     // The page has no other data-project-id carrier.
-    expect(document.querySelectorAll("[data-project-id]")).toHaveLength(3);
+    expect(document.querySelectorAll("[data-project-id]")).toHaveLength(4);
   });
 
   it("every case has an h2, a summary, problem / what I built / result, tags and a real link", () => {
@@ -368,6 +369,10 @@ describe.each([
         "project_clicked",
         { project_id: "effort_lab", link_type: "demo", position: 3 },
       ],
+      [
+        "project_clicked",
+        { project_id: "scanworth", link_type: "demo", position: 4 },
+      ],
       // One per evidence link of the shown podiums (#awards), in tile order,
       // with the link's place in its tile.
       ...content.awards
@@ -378,22 +383,22 @@ describe.each([
             {
               project_id: "hackathon_archive",
               link_type: "post",
-              position: 4,
+              position: 5,
               link_index: index + 1,
             },
           ]),
         ),
       [
         "project_clicked",
-        { project_id: "voxly", link_type: "repo", position: 5 },
+        { project_id: "voxly", link_type: "repo", position: 6 },
       ],
       [
         "project_clicked",
-        { project_id: "road_to_doomsday", link_type: "repo", position: 6 },
+        { project_id: "road_to_doomsday", link_type: "repo", position: 7 },
       ],
       [
         "project_clicked",
-        { project_id: "bubble_writer", link_type: "repo", position: 7 },
+        { project_id: "bubble_writer", link_type: "repo", position: 8 },
       ],
     ]);
     expect(track).toHaveBeenCalledTimes(sent.length);

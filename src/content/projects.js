@@ -97,6 +97,25 @@ export const PROJECTS = deepFreeze([
       },
     ],
   },
+  {
+    id: "scanworth",
+    order: 4,
+    status: "live",
+    permission: { required: false },
+    year: 2026,
+    stack: ["OpenAI API", "GPT-4.1", "Web search"],
+    // Frame of the live stream at 3:25:44: Komünite, Vibecoderlar Yarışıyor
+    // #3, https://www.youtube.com/watch?v=ffVTmuWrUWU&t=12344s (W13).
+    image: { name: "scanworth" },
+    links: [
+      {
+        type: "demo",
+        href: "https://www.youtube.com/watch?v=ffVTmuWrUWU&t=12290s",
+        // The stream and the pitch are in Turkish.
+        hreflang: "tr",
+      },
+    ],
+  },
 
   // Candidates. No text, no links, no image until the condition is met.
   {

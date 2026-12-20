@@ -4,7 +4,7 @@
 // ("Dil ve hitap": sen; "Terim sözlüğü").
 export default {
   title: "Portfolyo",
-  lead: "Son üç proje ayrıntısıyla, ardından 2021’den bu yana hackathon podyumları.",
+  lead: "Son dört proje ayrıntısıyla, ardından 2021’den bu yana hackathon podyumları.",
   empty: "Vaka çalışmaları hazırlanıyor.",
   emptyBlog: "Blogu oku",
   emptyGithub: "Kodlarıma GitHub’da bak",

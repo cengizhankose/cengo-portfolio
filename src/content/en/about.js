@@ -9,7 +9,9 @@
 //   ventures  undated side projects under "Additional ventures" (recommended
 //             default, §10): §3.1 rows "Tarihsiz". 777senselabs has no
 //             description in the CV, so it has none here.
-//   talks     talks and workshops, newest first (§5, last table)
+//   talks     talks, workshops and media appearances, newest first (§5, last
+//             table; the two YouTube appearances, Komünite 2026 and Beykoz 2023,
+//             from the videos themselves)
 export default {
   title:
     "6+ years of web and mobile products, startups I co-founded and 10 hackathon podiums.",
@@ -40,6 +42,13 @@ export default {
     },
   ],
   talks: [
+    {
+      id: "komunite-vibecoders-2026",
+      event:
+        "Komünite, Vibecoderlar Yarışıyor #3: contestant in a live-streamed 3-hour coding competition (built Scanworth)",
+      year: 2026,
+      url: "https://www.youtube.com/watch?v=ffVTmuWrUWU&t=9457s",
+    },
     {
       id: "veta-2026",
       event:
@@ -77,6 +86,13 @@ export default {
       event: "DAÜ Software and AI Club: Git and GitHub training as instructor",
       year: 2023,
       url: "https://www.linkedin.com/feed/update/urn:li:share:7139996070100611072/",
+    },
+    {
+      id: "beykoz-student-video-2023",
+      event:
+        "Beykoz University, “Öğrencilerimizden”: featured student video (Software Engineering)",
+      year: 2023,
+      url: "https://www.youtube.com/watch?v=uD2jX3QWIP8",
     },
   ],
 };

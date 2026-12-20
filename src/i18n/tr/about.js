@@ -12,7 +12,7 @@ export default {
   services: "Hizmetler",
   awards: "Hackathon’lar ve ödüller",
   awardsPhotos: "Fotoğraflarıyla portfolyoda gör",
-  talks: "Konuşmalar ve atölyeler",
+  talks: "Konuşmalar, atölyeler ve yayınlar",
   cta: {
     title: "Birlikte çalışalım",
     text: "Fullstack bir rol için mi arıyorsun, yoksa bir ürün mü geliştiriyorsun? Kısa bir not bırak.",

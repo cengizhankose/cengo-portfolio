@@ -241,11 +241,11 @@ describe.each(LANGS)("additional ventures and talks, %s", (lang) => {
     expect(JSON.stringify(ventures)).not.toMatch(/\b(19|20)\d{2}\b/);
   });
 
-  it("links every talk to its post", () => {
-    expect(talks).toHaveLength(6);
+  it("links every talk to its post or video", () => {
+    expect(talks).toHaveLength(8);
     for (const talk of talks) {
       expect(talk.url, talk.id).toMatch(
-        /^https:\/\/www\.linkedin\.com\/feed\/update\/urn:li:(activity|share):\d+\/$/,
+        /^https:\/\/www\.(linkedin\.com\/feed\/update\/urn:li:(activity|share):\d+\/|youtube\.com\/watch\?v=[\w-]{11}(&t=\d+s)?)$/,
       );
       expect(talk.year, talk.id).toBeGreaterThanOrEqual(2023);
     }

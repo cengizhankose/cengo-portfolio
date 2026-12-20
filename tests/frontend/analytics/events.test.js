@@ -112,9 +112,14 @@ describe("enums (ANL-19, K-11, K-12, T-12)", () => {
     ]);
   });
 
-  it("project ids: featured three first, all stable snake-case ids", () => {
-    expect(FEATURED_PROJECT_IDS).toEqual(["salesgym", "farmin", "effort_lab"]);
-    expect(PROJECT_IDS.slice(0, 3)).toEqual(FEATURED_PROJECT_IDS);
+  it("project ids: featured four first, all stable snake-case ids", () => {
+    expect(FEATURED_PROJECT_IDS).toEqual([
+      "salesgym",
+      "farmin",
+      "effort_lab",
+      "scanworth",
+    ]);
+    expect(PROJECT_IDS.slice(0, 4)).toEqual(FEATURED_PROJECT_IDS);
     expect(new Set(PROJECT_IDS).size).toBe(PROJECT_IDS.length);
     for (const id of PROJECT_IDS) expect(id).toMatch(/^[a-z0-9_]+$/);
   });

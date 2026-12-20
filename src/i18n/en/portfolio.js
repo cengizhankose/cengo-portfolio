@@ -4,7 +4,7 @@
 // featuredRepos.js.
 export default {
   title: "Portfolio",
-  lead: "Three recent projects in depth, then the hackathon podiums since 2021.",
+  lead: "Four recent projects in depth, then the hackathon podiums since 2021.",
   // Shown only when no case is publishable (T-10 interim state).
   empty: "Case studies are being prepared.",
   emptyBlog: "Read the blog",

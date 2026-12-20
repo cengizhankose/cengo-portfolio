@@ -54,6 +54,7 @@ export const FEATURED_PROJECT_IDS = Object.freeze([
   "salesgym",
   "farmin",
   "effort_lab",
+  "scanworth",
 ]);
 
 /**

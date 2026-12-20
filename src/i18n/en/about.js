@@ -12,7 +12,7 @@ export default {
   services: "Services",
   awards: "Hackathons and awards",
   awardsPhotos: "See them with photos in the portfolio",
-  talks: "Talks and workshops",
+  talks: "Talks, workshops and media",
   cta: {
     title: "Let’s work together",
     text: "Hiring for a fullstack role, or building a product? Send me a short note.",

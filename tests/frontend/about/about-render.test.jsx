@@ -191,7 +191,7 @@ describe("hackathon archive and talks (MKT-04, MKT-15)", () => {
     const { container } = renderAbout();
 
     const links = container.querySelectorAll(`#talks .${aboutStyles.talks} a`);
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(8);
     expect([...links].map((a) => a.getAttribute("href"))).toEqual(
       en.about.talks.map((talk) => talk.url),
     );

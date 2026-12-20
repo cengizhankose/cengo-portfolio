@@ -45,7 +45,7 @@ describe("About heading outline (SEO-13, FE-27, MKT-15)", () => {
       "h2", // services
       ...services.map(() => "h3"),
       "h2", // hackathons and awards
-      "h2", // talks and workshops
+      "h2", // talks, workshops and media
       "h2", // call to action
     ]);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
@@ -64,7 +64,7 @@ describe("About heading outline (SEO-13, FE-27, MKT-15)", () => {
       "Skills",
       "Services",
       "Hackathons and awards",
-      "Talks and workshops",
+      "Talks, workshops and media",
       "Let’s work together",
     ]);
     expect(document.body.textContent).not.toMatch(/Timline|abit about|my self/);

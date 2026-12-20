@@ -49,4 +49,19 @@ export default [
     imageAlt:
       "Karşılaştırma sitesi: aynı fitness landing page’i, sürüklenebilir ayracın solunda Opus 5.5 low (2:17), sağında ultracode (2:33:47) çıktısıyla.",
   },
+  {
+    id: "scanworth",
+    title: "Scanworth — Fotoğraftan yapay zekâ ile ikinci el fiyatı",
+    summary:
+      "İkinci el bir ürünü fotoğraflarından tanıyan ve Türkiye’deki ikinci el pazar yerlerindeki ilanlardan satış fiyatını tahmin eden bir mobil uygulama.",
+    problem:
+      "Kullanılmış bir ürüne fiyat biçmek için önce tam olarak ne olduğunu bulmak, sonra birkaç pazar yerinde benzer ilanları elle aramak gerekiyor.",
+    built:
+      "Tek geliştirici olarak yazdım. Önce Claude Code’a MCP ile bağlı Pencil’da tasarım sistemini kurdum, bir PRD ve geliştirme planı yazdım. Fotoğraflar sunucuya gidiyor; OpenAI API üzerindeki bir ajan (web aramalı GPT-4.1, yapılandırılmış JSON çıktı) logo, etiket ve ambalajdan marka, model ve varyantı çıkarıyor, sahibinden.com, dolap.com, letgo ve Trendyol’da arıyor, yalnız gerçek URL’li ikinci el ilanları tutuyor ve fiyat aralığı, benzer ilanlar ve medyan döndürüyor. Taramalar kredili; ana ekranda kalan kredi, son taramalar ve envanter var.",
+    result:
+      "Komünite’nin canlı yayınlanan Vibecoderlar Yarışıyor #3 yarışmasında sekiz yarışmacıdan biri olarak üç saatte canlı geliştirildi, Nisan 2026; yayında scanworth.app’te bekleme listesi açtım, izleyiciler sohbetten kaydoldu.",
+    cta: { demo: "Canlı sunumu izle" },
+    imageAlt:
+      "Yayında Scanworth: scanworth.app bekleme listesi sayfası (“Snap it. Price it. Sell it.”) ve yanında iOS Simülatörü’nde 17.300 TL değer biçilen Apple AirPods Max ile sahibinden’deki benzer ilanlar.",
+  },
 ];

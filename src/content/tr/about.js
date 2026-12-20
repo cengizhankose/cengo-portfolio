@@ -33,6 +33,13 @@ export default {
   ],
   talks: [
     {
+      id: "komunite-vibecoders-2026",
+      event:
+        "Komünite, Vibecoderlar Yarışıyor #3: canlı yayınlanan 3 saatlik kodlama yarışmasında yarışmacı (Scanworth’ü geliştirdim)",
+      year: 2026,
+      url: "https://www.youtube.com/watch?v=ffVTmuWrUWU&t=9457s",
+    },
+    {
       id: "veta-2026",
       event:
         "Yeditepe Üniversitesi IEEE CS, VETA Zirvesi: “Build Your Personal Brand in the Age of AI” atölyesi",
@@ -69,6 +76,13 @@ export default {
       event: "DAÜ Yazılım ve Yapay Zeka Kulübü: Git ve GitHub eğitimi, eğitmen",
       year: 2023,
       url: "https://www.linkedin.com/feed/update/urn:li:share:7139996070100611072/",
+    },
+    {
+      id: "beykoz-student-video-2023",
+      event:
+        "Beykoz Üniversitesi, “Öğrencilerimizden”: öğrenci tanıtım videosu (Yazılım Mühendisliği)",
+      year: 2023,
+      url: "https://www.youtube.com/watch?v=uD2jX3QWIP8",
     },
   ],
 };

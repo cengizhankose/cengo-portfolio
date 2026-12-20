@@ -44,18 +44,19 @@ describe("registry shape (FE-04 step 12 e, ANL-11 criterion 2)", () => {
     expect(PROJECT_IDS).toContain(HACKATHON_ARCHIVE.id);
   });
 
-  it("publishes the three featured cases in the agreed order", () => {
-    // K-12: SalesGym, Farmin (+ reset), Effort Lab. The analytics id of the
-    // last one is effort_lab (underscore), as in events.js.
+  it("publishes the four featured cases in the agreed order", () => {
+    // K-12: SalesGym, Farmin (+ reset), Effort Lab, then Scanworth. The
+    // analytics id of Effort Lab is effort_lab (underscore), as in events.js.
     expect(published.map((project) => project.id)).toEqual([
       "salesgym",
       "farmin",
       "effort_lab",
+      "scanworth",
     ]);
     expect(published.map((project) => project.id)).toEqual([
       ...FEATURED_PROJECT_IDS,
     ]);
-    expect(published.map((project) => project.order)).toEqual([1, 2, 3]);
+    expect(published.map((project) => project.order)).toEqual([1, 2, 3, 4]);
     expect(hasPublishedCases()).toBe(true);
   });
 
@@ -386,6 +387,7 @@ describe("images (DSG-08 criterion 3, FE-04 step 9)", () => {
       "salesgym",
       "farmin",
       "effort-lab",
+      "scanworth",
     ]);
     for (const { image } of published) {
       const master = `scripts/images/sources/projects/${image.name}.jpg`;
