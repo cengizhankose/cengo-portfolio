@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./contact.module.css";
 import { CvLinks } from "../../components/cvlink";
+import { Select } from "../../components/select";
 import { Container, Row, Col } from "react-bootstrap";
 import { VscClose } from "react-icons/vsc";
 import { Link, useSearchParams } from "react-router-dom";
@@ -411,8 +412,7 @@ export const ContactUs = () => {
                 <label htmlFor="project_type" className="c-field__label">
                   {t("contact.form.projectType")}
                 </label>
-                <select
-                  className="c-input"
+                <Select
                   id="project_type"
                   name="project_type"
                   autoComplete="off"
@@ -428,7 +428,7 @@ export const ContactUs = () => {
                       {label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div className="c-field">
                 <label htmlFor="message" className="c-field__label">

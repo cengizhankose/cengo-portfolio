@@ -6,6 +6,7 @@
 // MKT-11, FE-15). Nothing leaves the test: the SDK never loads.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,7 +74,7 @@ const submitButton = () => document.querySelector("button[type=submit]");
 async function fillForm(user) {
   await user.type(screen.getByLabelText("Name"), TYPED.name);
   await user.type(screen.getByLabelText("Email"), TYPED.email);
-  await user.selectOptions(screen.getByLabelText("Project type"), "web");
+  await pick(user, "Project type", "Web app");
   await user.type(screen.getByLabelText("Message"), TYPED.message);
 }
 
@@ -93,7 +94,9 @@ describe("site data blocked (real @emailjs/browser)", () => {
       "Let’s work together",
     );
     for (const label of ["Name", "Email", "Project type", "Message"]) {
-      expect(screen.getByLabelText(label)).toBeInstanceOf(HTMLElement);
+      expect(
+        screen.getByLabelText(label, { selector: "input, select, textarea" }),
+      ).toBeInstanceOf(HTMLElement);
     }
     expect(screen.getByRole("button", { name: "Send details" })).toBeEnabled();
   });

@@ -1,4 +1,4 @@
-/* cengo-design-system 1.3.1 · form · elle değiştirme, kaynağı güncelle */
+/* cengo-design-system 1.4.0 · form · elle değiştirme, kaynağı güncelle */
 @layer cengo.tokens, cengo.base, cengo.components;
 @layer cengo.components {
   .c-field { display: grid; gap: 6px; min-width: 0; }
@@ -33,6 +33,32 @@
     background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
     background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
   }
+
+  /* Seçim kutusunun açılan listesi (select.js). Yerel select altta durur: değeri ve doğrulama balonunu o taşır. */
+  .c-select { position: relative; display: block; min-width: 0; }
+  .c-select[data-ready] > select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .c-select__btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; }
+  .c-select__btn[data-empty] { color: var(--c-muted); }
+  .c-select__btn > .c-i { color: var(--c-text); transition: transform var(--c-fast) var(--c-ease); }
+  .c-select__btn[aria-expanded="true"] { border-color: var(--c-text); background-color: var(--c-raise); }
+  .c-select__btn[aria-expanded="true"] > .c-i { transform: rotate(180deg); }
+  .c-select__btn:disabled > .c-i { color: inherit; }
+  .c-select > select:focus + .c-select__btn { outline: 2px solid var(--c-text); outline-offset: -1px; }
+  .c-select__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-select__list {
+    position: fixed; inset: auto; box-sizing: border-box; max-width: calc(100vw - 16px); margin: 0; padding: 4px; overflow: auto; overscroll-behavior: contain;
+    border: 1px solid var(--c-text); background: var(--c-bg); color: var(--c-text); font: 400 var(--c-fs-base)/1.4 var(--c-font); animation: c-list var(--c-fast) var(--c-ease);
+  }
+  .c-select__list[hidden] { display: none; }
+  .c-select__option { display: flex; align-items: center; justify-content: space-between; gap: 16px; box-sizing: border-box; min-height: 40px; padding: 6px 10px; cursor: pointer; }
+  .c-select__option > .c-i { visibility: hidden; }
+  .c-select__option[aria-selected="true"] { font-weight: 600; }
+  .c-select__option[aria-selected="true"] > .c-i { visibility: visible; }
+  .c-select__option[data-active] { background: var(--c-text); color: var(--c-bg); }
+  .c-select__option[aria-disabled="true"] { color: var(--c-muted); cursor: not-allowed; }
+  .c-select__group > .c-label { padding: 10px 10px 4px; }
+  @media (pointer: coarse) { .c-select__option { min-height: 44px; } }
+  @keyframes c-list { from { opacity: 0; transform: translateY(-4px); } }
 
   .c-search { position: relative; display: block; }
   .c-search > .c-i { position: absolute; left: 14px; top: 14px; color: var(--c-muted); pointer-events: none; }

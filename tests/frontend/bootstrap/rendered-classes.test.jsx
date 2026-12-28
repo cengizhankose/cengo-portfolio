@@ -7,6 +7,7 @@
 // EmailJS and the posts API are stubbed: nothing leaves the test.
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,7 +88,7 @@ function collect(where) {
 async function fillAndSend(user) {
   await user.type(screen.getByLabelText("Name"), "Jane Doe");
   await user.type(screen.getByLabelText("Email"), "jane@example.com");
-  await user.selectOptions(screen.getByLabelText("Project type"), "web");
+  await pick(user, "Project type", "Web app");
   await user.type(screen.getByLabelText("Message"), "Hi");
   await user.click(screen.getByRole("button", { name: "Send details" }));
   return screen.findByRole("alert");

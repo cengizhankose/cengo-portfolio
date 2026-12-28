@@ -1,4 +1,4 @@
-/* cengo-design-system 1.3.1 · text · elle değiştirme, kaynağı güncelle */
+/* cengo-design-system 1.4.0 · text · elle değiştirme, kaynağı güncelle */
 @layer cengo.tokens, cengo.base, cengo.components;
 @layer cengo.components {
   .c-hero, .c-title, .c-heading { margin: 0; font-family: var(--c-display); font-weight: 400; font-synthesis: none; text-wrap: balance; }

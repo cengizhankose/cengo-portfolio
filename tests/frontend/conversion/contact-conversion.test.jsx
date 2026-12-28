@@ -85,7 +85,9 @@ describe.each([
     it("has a required, labelled project type select with the six choices", () => {
       renderContact(path);
 
-      const field = screen.getByLabelText(t("contact.form.projectType"));
+      const field = screen.getByLabelText(t("contact.form.projectType"), {
+        selector: "select",
+      });
       expect(field).toBe(select());
       expect(field).toBeRequired();
       expect(field).toHaveAttribute("id", "project_type");

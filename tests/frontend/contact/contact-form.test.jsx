@@ -14,6 +14,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +57,7 @@ const submitButton = () => document.querySelector("button[type=submit]");
 async function fillForm(user) {
   await user.type(screen.getByLabelText("Name"), TYPED.name);
   await user.type(screen.getByLabelText("Email"), TYPED.email);
-  await user.selectOptions(screen.getByLabelText("Project type"), "web");
+  await pick(user, "Project type", "Web app");
   await user.type(screen.getByLabelText("Message"), TYPED.message);
 }
 
@@ -82,7 +83,9 @@ describe("labels (DSG-04, FE-15)", () => {
     renderContact();
 
     for (const label of ["Name", "Email", "Project type", "Message"]) {
-      expect(screen.getByLabelText(label)).toBeInstanceOf(HTMLElement);
+      expect(
+        screen.getByLabelText(label, { selector: "input, select, textarea" }),
+      ).toBeInstanceOf(HTMLElement);
     }
     const labels = [
       ...document.querySelectorAll(`.${contact.contactForm} label`),
