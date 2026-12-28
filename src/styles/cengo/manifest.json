@@ -1,13 +1,13 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "files": {
-    "parts/button.css": "bcb371ca92118bca746e3d259ef3228e0b61bf27bf318bf098ac61638a34d2c2",
-    "parts/display.css": "23b5bc3f97e847b621258f55cacb449a7caf3035a75611b3bc07607621b316eb",
-    "parts/feedback.css": "db9625b5360181061d0d86730317babecf4a18ea99cf1d80579043a394fef0ad",
-    "parts/form.css": "d5cc59c7a9b773fe2455b84f286265b66041756a99934f678b6a6cbf79921635",
-    "parts/nav.css": "2b9dba4e7180a7839633daaf26b4a679117461966557d522306f542ce3f5484b",
-    "parts/text.css": "5a0698ad3adcc96db9d4e2311eabbaf99113237e223e584e201623f03642c5c4",
-    "parts/tokens.css": "2e49cb52b1391ed33a426a285b9b19010174bdff585b7a4ee8d9dbdc5b2ba1c3",
-    "select.js": "ffa03642c79ea3904759c3a74c844767dafaae6603f9eda1b9e0ba15d8681546"
+    "parts/button.css": "0ac51d476f2c348ffcfa8eea29b2b9b74dc21f033046d5cd61a7698d9459609f",
+    "parts/display.css": "fb7aa2ed16cb17872a07538e5ac743b4de85097fc4dad7384fe395606e8b4a38",
+    "parts/feedback.css": "f551e47619e7fea2bf3769df34b9f3179da325a045616c49c90eda393f099d2a",
+    "parts/form.css": "e867b2f532d2a8ad3110469a812b92fc80a4ff289b308312b0319adda06f33c3",
+    "parts/nav.css": "1acc0ef20cf7293f9f4ea23e163dc9383f944a306cd9a2506bdb1296d7d21841",
+    "parts/text.css": "8d657f767dbb11e56b09dae5218ffbddd167ac830b33d57d8ae9dbb9645f907f",
+    "parts/tokens.css": "aa5dcfabc5a2f67e1dc16d356717b3ec831ffed8e59a74b322f927db7a9191c7",
+    "select.js": "df17420da20f2bdb5dc5e293d05f4af665bbcb08e51e09c121e77a40f3c99adb"
   }
 }

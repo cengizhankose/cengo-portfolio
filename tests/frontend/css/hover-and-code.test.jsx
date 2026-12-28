@@ -118,7 +118,6 @@ describe("hover changes something visible (DSG-27)", () => {
     [".c-nav a", ".c-nav a:hover", ds("nav")],
     [".c-link", ".c-link:hover", ds("text")],
     [".c-link--quiet", ".c-link--quiet:hover", ds("text")],
-    [".c-card__title a", ".c-card:hover .c-card__title a", ds("display")],
     [".markdown-body a", ".markdown-body a:hover", site(BLOG)],
     [
       ".rail a",
@@ -147,6 +146,27 @@ describe("hover changes something visible (DSG-27)", () => {
   });
 });
 
+// The card answers with its line and its arrow instead of an underline.
+describe("card hover (DSG-27)", () => {
+  const at = ["@layer cengo.components", "@media (hover: hover)"];
+  const css = read("src/styles/cengo/parts/display.css").replace(
+    /@layer [^{};]+;/g,
+    "",
+  );
+
+  it("fills the line and moves the arrow of a card that is one link", () => {
+    const line = declared(css, ".c-card:hover::after", at);
+    expect(dsRule("display", ".c-card::after")["clip-path"]).toMatch(/40px/);
+    expect(line["clip-path"]).toBe("inset(0 0 0 0)");
+    const arrow = declared(
+      css,
+      ".c-card:hover .c-card__title:has(a)::before",
+      at,
+    );
+    expect(arrow["mask-position"]).toBe("20px 0");
+  });
+});
+
 describe("the whole blog card is the link (DSG-27 steps 3-4)", () => {
   it("stretches the title link over the card and rings the card on focus", () => {
     expect(dsRule("display", ".c-card")).toMatchObject({
@@ -157,7 +177,12 @@ describe("the whole blog card is the link (DSG-27 steps 3-4)", () => {
       position: "absolute",
       inset: "0",
     });
-    expect(dsRule("display", ".c-card:has(a:focus-visible)")).toMatchObject({
+    expect(
+      dsRule(
+        "display",
+        ".c-card:has(.c-card__title a:focus-visible, .c-card__go:focus-visible)",
+      ),
+    ).toMatchObject({
       outline: "2px solid var(--c-text)",
     });
   });

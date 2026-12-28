@@ -1,4 +1,4 @@
-/* cengo-design-system 1.4.0 · seçim kutusu · elle değiştirme, kaynağı güncelle */
+/* cengo-design-system 1.5.0 · seçim kutusu · elle değiştirme, kaynağı güncelle */
 // Seçim kutusu. Değer yerel <select>'te kalır (form, zorunlu alan, change olayı); görünen düğme ve açılan liste bizimdir.
 // JS yoksa yerel kutu çalışır. Değeri koddan değiştiren, select'e "c-sync" olayı gönderir.
 const SELECTS = "select.c-input:not([multiple], [size], [data-c-native])";

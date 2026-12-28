@@ -56,8 +56,16 @@ function LatestPost({ post, locale, t }) {
           the pointer with the same destination, so it stays out of the
           keyboard order and the accessibility tree. */}
       <p>
-        <Link className="c-link" to={href} tabIndex={-1} aria-hidden="true">
-          {t("home.readPost")} <span aria-hidden="true">→</span>
+        <Link
+          className="c-link c-card__go"
+          to={href}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {t("home.readPost")}
+          <span className="c-go" aria-hidden="true">
+            →
+          </span>
         </Link>
       </p>
     </article>
@@ -94,7 +102,10 @@ function LatestPostsSection() {
         </div>
         <p className={styles.more}>
           <Link className="c-link" to={lp("/blog")}>
-            {t("home.allPosts")} <span aria-hidden="true">→</span>
+            {t("home.allPosts")}
+            <span className="c-go" aria-hidden="true">
+              →
+            </span>
           </Link>
         </p>
       </Container>

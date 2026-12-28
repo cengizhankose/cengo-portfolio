@@ -52,9 +52,12 @@ export function FeaturedWork() {
               <p>
                 <Link
                   to={`${lp("/portfolio")}#project-${project.id}`}
-                  className="c-link"
+                  className="c-link c-card__go"
                 >
-                  {t("home.workCase")} <span aria-hidden="true">→</span>
+                  {t("home.workCase")}
+                  <span className="c-go" aria-hidden="true">
+                    →
+                  </span>
                   <span className="visually-hidden"> {text.title}</span>
                 </Link>
               </p>
@@ -63,7 +66,10 @@ export function FeaturedWork() {
         </ul>
         <p className={styles.sectionMore}>
           <Link to={lp("/portfolio")} className="c-link">
-            {t("home.workAll")} <span aria-hidden="true">→</span>
+            {t("home.workAll")}
+            <span className="c-go" aria-hidden="true">
+              →
+            </span>
           </Link>
         </p>
       </Container>

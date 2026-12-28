@@ -21,7 +21,10 @@ export function ServiceLinks({ service }) {
   const { proof, cta } = service;
   const proofLine = (
     <>
-      {proof.label} <span aria-hidden="true">→</span>
+      {proof.label}
+      <span className="c-go" aria-hidden="true">
+        →
+      </span>
     </>
   );
   return (
@@ -49,7 +52,10 @@ export function ServiceLinks({ service }) {
             })
           }
         >
-          {cta.label} <span aria-hidden="true">→</span>
+          {cta.label}
+          <span className="c-go" aria-hidden="true">
+            →
+          </span>
         </Link>
       </p>
     </>
