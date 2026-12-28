@@ -65,14 +65,15 @@ describe("Bootstrap 4 leftovers and undefined classes (FE-28, DSG-34, SEO-20)", 
 
   it("has no About-header scope class: the table rule is scoped by the page's CSS Module (FE-28, FE-20)", () => {
     // FE-28's literal grep: the template's class name is gone everywhere. The
-    // DSG-01 table rule hangs off `styles.page` in about.module.css instead.
+    // timeline table is styled by its own local class in about.module.css,
+    // with no global (Bootstrap) table class to reach into.
     expect(grep(/\bAbout-header\b/)).toEqual([]);
     expect(read("src/pages/about/index.jsx")).toContain(
-      "<Container className={styles.page}>",
+      "<table className={styles.timeline}>",
     );
-    expect(read("src/pages/about/about.module.css")).toContain(
-      ".page :global(.table) {",
-    );
+    const css = read("src/pages/about/about.module.css");
+    expect(css).toMatch(/(?:^|\n)\.timeline \{/);
+    expect(css).not.toContain(":global(");
   });
 
   it('uses lg="5" for the eight section title columns, Services and the intro reel (MKT-18, W8) included', () => {

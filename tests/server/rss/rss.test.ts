@@ -350,7 +350,8 @@ describe("the feed over the production schema (PGlite)", () => {
     ]);
     const blog = await (await app.request("/blog")).text();
     const order = [
-      ...blog.matchAll(/class="blog-post-title"><a href="([^"]+)"/g),
+      // The card title also carries the design system's class.
+      ...blog.matchAll(/class="blog-post-title(?: [^"]*)?"><a href="([^"]+)"/g),
     ]
       .map((match) => match[1])
       .map((href) => `https://www.cengizhankose.com${href}`);

@@ -31,6 +31,9 @@ export default function SocialLinks({
               <ExternalLink
                 href={url}
                 me
+                className={
+                  variant === "text" ? "c-link c-link--quiet" : undefined
+                }
                 aria-label={translate(lang, "social.profile", { name: label })}
               >
                 {variant === "text" ? (

@@ -19,6 +19,7 @@ import {
   renderOfl,
 } from "../../../scripts/fonts/sync-fonts.ts";
 import { GLOBAL_CSS } from "../css-arch/global-css.js";
+import { systemRule } from "../css/support.js";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
@@ -225,8 +226,13 @@ describe("entry and stacks", () => {
 
   it("tokens.css and base.css define the two stacks from faces.ts and uses them on body and headings", () => {
     const css = GLOBAL_CSS.replace(/\s+/g, " ");
-    expect(css).toContain(`--font-body: ${FONT_STACKS.body};`);
-    expect(css).toContain(`--font-display: ${FONT_STACKS.display};`);
+    // The site's stacks alias the design system's, which must be the
+    // faces.ts stacks (fallback faces included).
+    expect(css).toContain("--font-body: var(--c-font);");
+    expect(css).toContain("--font-display: var(--c-display);");
+    const system = systemRule("tokens", ":root", "cengo.tokens");
+    expect(system["--c-font"]).toBe(FONT_STACKS.body);
+    expect(system["--c-display"]).toBe(FONT_STACKS.display);
     expect(css).toMatch(/body \{[^}]*font-family: var\(--font-body\);/);
     // FE-01: one heading rule carries the family, the weight and the wrap.
     expect(css).toMatch(

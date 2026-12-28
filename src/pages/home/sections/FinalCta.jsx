@@ -1,6 +1,5 @@
 import { Container } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import button from "../../../components/actionbutton/button.module.css";
 import { useContent, useLocalePath, useT } from "../../../i18n";
 import { CTA } from "../../../lib/analytics/events.js";
 import { track } from "../../../lib/analytics/index.js";
@@ -22,13 +21,13 @@ export function FinalCta() {
       aria-labelledby="home-cta-title"
     >
       <Container>
-        <h2 className="h3" id="home-cta-title">
+        <h2 className="c-title" id="home-cta-title">
           {t("home.finalTitle")}
         </h2>
-        <p className={styles.finalLead}>{hero.lead}</p>
+        <p className={`c-lead ${styles.finalLead}`}>{hero.lead}</p>
         <Link
           to={lp("/contact")}
-          className={`${button.button} btn`}
+          className="c-btn c-btn--primary c-btn--lg"
           onClick={() =>
             track("cta_clicked", { cta_id: CTA.HOME_FINAL_CONTACT })
           }

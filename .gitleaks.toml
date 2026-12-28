@@ -1,0 +1,14 @@
+# Secret scan (.github/workflows/security.yml): the default rules, minus the checksum lines of one generated file.
+[extend]
+useDefault = true
+
+# On the rule, not in a global [allowlist]: there a path match skips the whole file.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "SHA-256 sums of the vendored design system: the file name tokens.css next to a hash reads as a token"
+condition = "AND"
+paths = ['''^src/styles/cengo/manifest\.json$''']
+regexTarget = "line"
+regexes = ['''"parts/[a-z-]+\.css": "[0-9a-f]{64}"''']

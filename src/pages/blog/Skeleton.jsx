@@ -6,15 +6,19 @@
 //   ListSkeleton  the blog index under its own heading: three card bars.
 // The bars are decoration (aria-hidden); the container is aria-busy and a
 // visually hidden, polite status line says "Loading…" in the interface
-// language. Motion is a slow opacity pulse, switched off for
-// prefers-reduced-motion (src/pages/blog/style.css, FE-06).
+// language. The bars are the design system's .c-skeleton (a slow opacity
+// pulse, still for prefers-reduced-motion through base.css, FE-06); their
+// sizes are in src/pages/blog/style.css.
 import { useT, useUiLocale } from "../../i18n";
 
 const POST_PARAGRAPHS = 6;
 const LIST_CARDS = 3;
 
 const Bar = ({ className }) => (
-  <span className={`blog-skeleton__bar ${className}`} aria-hidden="true" />
+  <span
+    className={`c-skeleton blog-skeleton__bar ${className}`}
+    aria-hidden="true"
+  />
 );
 
 export function PostSkeleton() {

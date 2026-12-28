@@ -26,13 +26,13 @@ function LatestPost({ post, locale, t }) {
   const date = post.publishedAt ?? post.createdAt;
   const iso = toIsoDate(date);
   return (
-    <article className={styles.post} lang={lang}>
-      <h3 className={`h5 ${styles.postTitle}`}>
+    <article className="c-card" lang={lang}>
+      <h3 className="c-card__title">
         <Link to={href}>{post.title}</Link>
         {foreign && (
           <>
             {" "}
-            <span className={styles.badge} aria-hidden="true">
+            <span className="c-badge" aria-hidden="true">
               {lang.toUpperCase()}
             </span>
             <span className="visually-hidden" lang={locale}>
@@ -42,10 +42,10 @@ function LatestPost({ post, locale, t }) {
           </>
         )}
       </h3>
-      {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
+      {post.excerpt && <p>{post.excerpt}</p>}
       {iso && (
         <time
-          className={styles.date}
+          className="c-card__meta"
           dateTime={iso}
           lang={foreign ? locale : undefined}
         >
@@ -55,9 +55,17 @@ function LatestPost({ post, locale, t }) {
       {/* The title is the accessible link; this one is a second target for
           the pointer with the same destination, so it stays out of the
           keyboard order and the accessibility tree. */}
-      <p className={styles.read}>
-        <Link to={href} tabIndex={-1} aria-hidden="true">
-          {t("home.readPost")} <span aria-hidden="true">→</span>
+      <p>
+        <Link
+          className="c-link c-card__go"
+          to={href}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {t("home.readPost")}
+          <span className="c-go" aria-hidden="true">
+            →
+          </span>
         </Link>
       </p>
     </article>
@@ -84,7 +92,7 @@ function LatestPostsSection() {
       aria-labelledby="home-blog-title"
     >
       <Container>
-        <h2 className="h3 py-4" id="home-blog-title">
+        <h2 className="c-title py-4" id="home-blog-title">
           {t("home.latestWriting")}
         </h2>
         <div className={styles.posts}>
@@ -93,8 +101,11 @@ function LatestPostsSection() {
           ))}
         </div>
         <p className={styles.more}>
-          <Link to={lp("/blog")}>
-            {t("home.allPosts")} <span aria-hidden="true">→</span>
+          <Link className="c-link" to={lp("/blog")}>
+            {t("home.allPosts")}
+            <span className="c-go" aria-hidden="true">
+              →
+            </span>
           </Link>
         </p>
       </Container>

@@ -40,7 +40,7 @@ export function StatusState({
   const Heading = `h${Math.min(Math.max(headingLevel, 1), 6)}`;
   const classes = [
     styles.state,
-    pageLevel ? styles.statePage : styles.stateInline,
+    pageLevel ? styles.statePage : `c-empty ${styles.stateInline}`,
     className,
   ]
     .filter(Boolean)
@@ -53,18 +53,18 @@ export function StatusState({
       role={role}
       lang={lang}
     >
-      <Heading id={titleId} className={styles.stateTitle}>
+      <Heading id={titleId} className={pageLevel ? "c-hero" : undefined}>
         {title}
       </Heading>
-      {message && <p className={styles.stateText}>{message}</p>}
+      {message && (
+        <p className={pageLevel ? `c-lead ${styles.stateText}` : undefined}>
+          {message}
+        </p>
+      )}
       {(onRetry || actions.length > 0) && (
         <div className={styles.stateActions}>
           {onRetry && (
-            <button
-              type="button"
-              className={styles.stateRetry}
-              onClick={onRetry}
-            >
+            <button type="button" className="c-btn" onClick={onRetry}>
               {retryLabel ?? t("status.retry")}
             </button>
           )}
@@ -72,7 +72,9 @@ export function StatusState({
             <ul className={styles.stateLinks}>
               {actions.map(({ to, label }) => (
                 <li key={to}>
-                  <Link to={to}>{label}</Link>
+                  <Link className="c-link" to={to}>
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>

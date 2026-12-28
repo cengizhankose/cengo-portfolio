@@ -1,0 +1,78 @@
+/* cengo-design-system 1.6.1 · button · elle değiştirme, kaynağı güncelle */
+@layer cengo.tokens, cengo.base, cengo.components;
+/* Tek hareket: üzerine gelince mürekkep alttan dolar, dolu olan boşalır. Düğme ve ikon düğmesi aynı kuralları kullanır. */
+@layer cengo.components {
+  .c-btn, .c-icon {
+    --_bg: transparent; --_fg: var(--c-text); --_bd: var(--c-text); --_fill: var(--c-text); --_on: var(--c-bg);
+    position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; margin: 0;
+    border: 1px solid var(--_bd); border-radius: 0; background: var(--_bg); color: var(--_fg); text-decoration: none; cursor: pointer;
+    transition: color var(--c-slow) var(--c-ease);
+  }
+  .c-btn::before, .c-icon::before {
+    content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--_fill);
+    transform: translateY(102%); transition: transform var(--c-slow) var(--c-ease);
+  }
+  .c-btn:hover { color: var(--_on); text-decoration: none; }
+  .c-btn:hover::before { transform: none; }
+  .c-btn:active, .c-icon:active { color: var(--_on); }
+  .c-btn:active::before, .c-icon:active::before { transform: none; opacity: .82; }
+
+  .c-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--c-2);
+    min-height: var(--c-h); max-width: 100%; padding: 4px 20px; font: 600 var(--c-fs-sm)/1.25 var(--c-font); text-align: center;
+  }
+  .c-btn:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-btn--primary { --_bg: var(--c-text); --_fg: var(--c-bg); --_fill: var(--c-bg); --_on: var(--c-text); }
+  .c-btn--accent { --_bg: var(--c-accent-solid); --_fg: var(--c-on-accent); --_bd: var(--c-accent-solid); --_fill: var(--c-bg); --_on: var(--c-text); }
+  .c-btn--ghost { --_bd: transparent; --_fill: var(--c-raise-2); --_on: var(--c-text); }
+  .c-btn--danger { --_fg: var(--c-bad); --_bd: var(--c-bad); --_fill: var(--c-bad-solid); --_on: #fff; }
+  .c-btn--sm { min-height: var(--c-h-sm); padding-inline: 12px; }
+  .c-btn--lg { min-height: var(--c-h-lg); padding-inline: 28px; font-size: var(--c-fs-base); }
+  .c-btn--block { display: flex; width: 100%; }
+  .c-btn .c-i--go { transition: transform var(--c-slow) var(--c-ease); }
+  .c-btn:hover .c-i--go { transform: translateX(4px); }
+  .c-btn[aria-expanded="true"]:not(.c-btn--primary, .c-btn--accent) { --_bg: var(--c-raise-2); }
+
+  .c-btn:disabled, .c-btn[aria-disabled="true"], .c-icon:disabled { --_bg: transparent; --_fg: var(--c-muted); --_bd: var(--c-line); color: var(--c-muted); cursor: not-allowed; }
+  .c-btn:disabled::before, .c-btn[aria-disabled="true"]::before, .c-icon:disabled::before { display: none; }
+  .c-btn[aria-busy="true"] { color: transparent; pointer-events: none; }
+  .c-btn[aria-busy="true"]::before { display: none; }
+  .c-btn[aria-busy="true"]::after {
+    content: ""; position: absolute; inset: 0; width: 16px; height: 16px; margin: auto; border-radius: 50%;
+    border: 2px solid var(--_fg); border-right-color: transparent; animation: c-spin .8s linear infinite;
+  }
+  .c-btn[aria-busy="true"] > * { opacity: 0; }
+
+  .c-icon { display: inline-grid; place-items: center; flex: none; width: var(--c-h); height: var(--c-h); padding: 0; }
+  /* Çizgisiz: çerçeve durağanken görünmez, üzerine gelince dolguyla birlikte gelir. */
+  .c-icon:not(.c-icon--line, [aria-pressed="true"], [aria-expanded="true"]) { border-color: transparent; }
+  .c-icon:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+  .c-icon--sm { width: var(--c-h-sm); height: var(--c-h-sm); }
+  /* Açık: dolguyu aynı katman taşır, ikon ile zemin birlikte değişir. Üzerine gelince mürekkep yukarı çıkar, düğme boşalır. */
+  .c-icon:is([aria-pressed="true"], [aria-expanded="true"]):not(:disabled) { color: var(--_on); }
+  .c-icon:is([aria-pressed="true"], [aria-expanded="true"]):not(:disabled)::before { transform: none; }
+  /* Yalnız fareyle: dokunmatikte "üzerinde" hali parmak kalkınca da kalır ve açık düğmeyi kapalı gösterir. */
+  @media (hover: hover) {
+    .c-icon:hover { color: var(--_on); text-decoration: none; }
+    .c-icon:hover::before { transform: none; }
+    .c-icon.c-icon:hover:not(:disabled) { border-color: var(--_bd); }
+    .c-icon:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled) { color: var(--_fg); }
+    .c-icon:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled)::before { transform: translateY(-102%); }
+    .c-icon:is([aria-pressed="true"], [aria-expanded="true"]):active:not(:disabled) { background: var(--c-raise-2); }
+  }
+
+  /* Bir arada duran, tek seçimli düğmeler. Seçili olan dolu. */
+  .c-seg { display: inline-flex; max-width: 100%; border: 1px solid var(--c-edge); }
+  .c-seg > * {
+    box-sizing: border-box; min-height: calc(var(--c-h-sm) - 2px); padding: 0 14px; border: 0; border-radius: 0; background: none; color: var(--c-muted);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 500 var(--c-fs-sm)/1.2 var(--c-font); text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--c-fast), color var(--c-fast);
+  }
+  .c-seg > * + * { border-left: 1px solid var(--c-edge); }
+  .c-seg > :hover { color: var(--c-text); background: var(--c-raise-2); }
+  .c-seg > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) { background: var(--c-text); color: var(--c-bg); font-weight: 600; }
+  .c-seg > :focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; z-index: 1; }
+  .c-seg > :disabled { color: var(--c-muted); opacity: .6; background: none; cursor: not-allowed; }
+
+  @keyframes c-spin { to { transform: rotate(1turn); } }
+}

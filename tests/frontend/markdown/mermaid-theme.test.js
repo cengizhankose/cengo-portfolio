@@ -16,6 +16,7 @@ import {
   tokensForTheme,
 } from "../../../src/lib/mermaidTheme.js";
 import { GLOBAL_CSS } from "../css-arch/global-css.js";
+import { systemRule } from "../css/support.js";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const INDEX_CSS = GLOBAL_CSS;
@@ -41,6 +42,23 @@ function tokenBlock(selector) {
 }
 
 const BLOCKS = { dark: ":root", light: '[data-theme="light"]' };
+
+// The custom properties <html> computes in a theme: the site's tokens
+// (aliases) over the design system's --c-* tokens, with var() substituted,
+// which is what readTokens() gets from getComputedStyle in the browser.
+const systemBlock = (selector) =>
+  systemRule("tokens", selector, "cengo.tokens");
+const THEME_CSS = { dark: { ...systemBlock(":root"), ...tokenBlock(":root") } };
+THEME_CSS.light = {
+  ...THEME_CSS.dark,
+  ...systemBlock(BLOCKS.light),
+  ...tokenBlock(BLOCKS.light),
+};
+const computed = (theme, name) => {
+  const value = THEME_CSS[theme][name];
+  const ref = /^var\((--[\w-]+)\)$/.exec(value ?? "");
+  return ref ? computed(theme, ref[1]) : value;
+};
 
 describe("colour helpers", () => {
   it("parses #rgb, #rrggbb and rgb() and rejects everything else", () => {
@@ -77,12 +95,11 @@ describe("colour helpers", () => {
 });
 
 describe("THEME_TOKENS equals src/styles/tokens.css", () => {
-  it.each(Object.entries(BLOCKS))("%s", (theme, selector) => {
-    const css = tokenBlock(selector);
+  it.each(Object.keys(BLOCKS))("%s", (theme) => {
     const tokens = THEME_TOKENS[theme];
-    expect(toHex(css["--bg-color"])).toBe(tokens.bg);
-    expect(toHex(css["--text-color"])).toBe(tokens.text);
-    expect(toHex(css["--text-muted"])).toBe(tokens.muted);
+    expect(toHex(computed(theme, "--bg-color"))).toBe(tokens.bg);
+    expect(toHex(computed(theme, "--text-color"))).toBe(tokens.text);
+    expect(toHex(computed(theme, "--text-muted"))).toBe(tokens.muted);
   });
 });
 
@@ -94,10 +111,22 @@ const resolveBorder = ({ bg, text }) => mix(bg, text, BORDER_MIX);
 
 describe("--border-color (DSG-06, shared token contract of the design plan)", () => {
   it("is one color-mix of the theme's text over its background", () => {
-    expect(tokenBlock(BLOCKS.dark)["--border-color"]).toBe(
-      "color-mix(in srgb, var(--text-color) 18%, var(--bg-color))",
+    // The site's hairline is the design system's --c-line: 18% of --c-text
+    // over --c-bg, which are the theme's text and page colours.
+    expect(tokenBlock(BLOCKS.dark)["--border-color"]).toBe("var(--c-line)");
+    expect(THEME_CSS.dark["--c-line"]).toBe(
+      "color-mix(in srgb, var(--c-text) 18%, var(--c-bg))",
     );
+    for (const theme of Object.keys(BLOCKS)) {
+      expect(toHex(computed(theme, "--c-text")), theme).toBe(
+        THEME_TOKENS[theme].text,
+      );
+      expect(toHex(computed(theme, "--c-bg")), theme).toBe(
+        THEME_TOKENS[theme].bg,
+      );
+    }
     expect(tokenBlock(BLOCKS.light)).not.toHaveProperty("--border-color");
+    expect(systemBlock(BLOCKS.light)).not.toHaveProperty("--c-line");
     expect(resolveBorder(THEME_TOKENS.dark)).toBe("#383838");
     expect(resolveBorder(THEME_TOKENS.light)).toBe("#d1d1d1");
   });

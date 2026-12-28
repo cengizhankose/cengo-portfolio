@@ -1,0 +1,67 @@
+/* cengo-design-system 1.6.1 · nav · elle değiştirme, kaynağı güncelle */
+@layer cengo.tokens, cengo.base, cengo.components;
+@layer cengo.components {
+  /* Üst şerit: çerçeveden sarkan kutular, 2px arayla. */
+  .c-bar { display: flex; align-items: stretch; gap: 2px; min-height: 50px; background: var(--c-line); }
+  .c-bar > * { background: var(--c-bg); }
+  .c-bar__gap { flex: 1; }
+  .c-tab {
+    box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--c-2); min-width: 44px; min-height: 50px; margin: 0; padding: 0 16px;
+    border: 0; border-radius: 0; background: var(--c-bg); color: var(--c-text); font: 400 var(--c-fs-sm)/1 var(--c-font); text-decoration: none; cursor: pointer;
+  }
+  .c-tab:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .c-tab:hover > .c-i { opacity: .7; }
+  .c-tab[aria-current] { font-weight: 700; box-shadow: inset 0 -2px 0 var(--c-accent); }
+  .c-tab[aria-expanded="true"] { background: var(--c-text); color: var(--c-bg); }
+  .c-tab.c-brand { gap: 0; }
+  /* Halka içeride durur: açık sekmede zemin yazı rengidir, bu yüzden rengi yazıdan alır. */
+  .c-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+  .c-brand { font: 400 var(--c-fs-md)/1 var(--c-display); font-synthesis: none; letter-spacing: .04em; white-space: nowrap; }
+  .c-brand i { font-style: normal; color: var(--c-accent); }
+  a.c-brand:not(.c-tab) { color: var(--c-text); text-decoration: none; }
+  a.c-brand:not(.c-tab):focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+
+  .c-tabs { display: flex; gap: var(--c-2); border-bottom: 1px solid var(--c-line); overflow-x: auto; scrollbar-width: none; }
+  .c-tabs > * {
+    flex: none; min-height: 44px; margin: 0; padding: 0 8px; border: 0; background: none; color: var(--c-muted); font: 500 var(--c-fs-sm)/1.2 var(--c-font);
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer; box-shadow: inset 0 0 0 transparent; transition: color var(--c-fast), box-shadow var(--c-fast);
+  }
+  .c-tabs > :hover { color: var(--c-text); box-shadow: inset 0 -1px 0 var(--c-text); }
+  .c-tabs > :is([aria-selected="true"], [aria-current]) { color: var(--c-text); font-weight: 600; box-shadow: inset 0 -3px 0 var(--c-accent); }
+  .c-tabs > :focus-visible { outline: 2px solid var(--c-text); outline-offset: -3px; }
+  .c-tabs > :disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+
+  .c-crumbs { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; font-size: var(--c-fs-sm); color: var(--c-muted); }
+  .c-crumbs > li { display: flex; gap: 10px; min-width: 0; }
+  .c-crumbs > li + li::before { content: "/"; }
+  .c-crumbs a { color: inherit; text-decoration: underline transparent; text-underline-offset: 4px; }
+  .c-crumbs a:hover { color: var(--c-text); text-decoration-color: currentColor; }
+  .c-crumbs a:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-crumbs [aria-current] { color: var(--c-text); }
+
+  .c-pages { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .c-pages :is(a, button, span) { box-sizing: border-box; display: grid; place-items: center; min-width: 40px; min-height: 40px; margin: 0; padding: 0 8px; border: 1px solid transparent; background: none; color: var(--c-text); font: 500 var(--c-fs-sm)/1 var(--c-font); font-variant-numeric: lining-nums tabular-nums; text-decoration: none; }
+  .c-pages :is(a, button):hover { border-color: var(--c-text); }
+  .c-pages [aria-current] { background: var(--c-text); color: var(--c-bg); }
+  .c-pages :is(a, button):focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+  .c-pages :disabled { color: var(--c-muted); border-color: transparent; opacity: .6; cursor: not-allowed; }
+
+  /* Tam ekran menünün büyük bağlantıları. */
+  .c-nav { display: grid; justify-items: start; gap: var(--c-2); margin: 0; padding: 0; list-style: none; }
+  .c-nav a { color: var(--c-text); font: 400 var(--c-fs-2xl)/1.15 var(--c-display); font-synthesis: none; text-decoration: underline 2px transparent; text-underline-offset: .15em; transition: text-decoration-color var(--c-fast); }
+  .c-nav a:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+  .c-nav a[aria-current] { text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; }
+  .c-nav a:focus-visible { outline: 2px solid var(--c-text); outline-offset: 4px; }
+
+  .c-rail { display: flex; flex-direction: column; gap: var(--c-1); margin: 0; padding: 0; list-style: none; }
+  .c-rail--row { flex-direction: row; flex-wrap: wrap; }
+
+  .c-fold { border-bottom: 1px solid var(--c-line); }
+  .c-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--c-3); min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+  .c-fold > summary::-webkit-details-marker { display: none; }
+  .c-fold > summary > .c-i { transition: transform var(--c-fast) var(--c-ease); }
+  .c-fold[open] > summary > .c-i { transform: rotate(180deg); }
+  .c-fold > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .c-fold > summary:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+  .c-fold > :not(summary) { padding-bottom: var(--c-3); color: var(--c-muted); }
+}

@@ -178,27 +178,13 @@
 
 /* CTAs (MKT-19, DSG-28): one button, one evidence link, the reply note under
    them. The button is an <a> itself (no block inside an inline link), so its
-   box and its focus outline are the same box; its look is the site's one
-   button (src/components/actionbutton/button.module.css). */
+   box and its focus outline are the same box; button and link are the design
+   system's .c-btn and .c-link. */
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-4);
-}
-
-.textLink {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.textLink:hover {
-  text-decoration-thickness: 2px;
-}
-
-.textLink:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 3px;
 }
 
 .note {
@@ -218,7 +204,7 @@
 .heroImage {
   position: relative;
   overflow: hidden;
-  background-color: rgb(128 128 128 / 12%);
+  background-color: var(--c-raise-2);
   filter: saturate(0.5);
 }
 

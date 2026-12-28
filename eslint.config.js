@@ -26,6 +26,8 @@ module.exports = [
       "coverage/**",
       "src/api/**",
       "src/db/**",
+      // vendored design system, checked by its check.mjs
+      "src/styles/cengo/**",
     ],
   },
   { files: SRC, ...js.configs.recommended },

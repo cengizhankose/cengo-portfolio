@@ -201,7 +201,9 @@ describe("the blog index, raw HTML (MKT-20)", () => {
   test("the tagline follows the h1; covers are decoration with width, height and lazy loading", async () => {
     const { doc } = await page("/blog");
     const h1 = doc.querySelector("h1")!;
-    expect(h1.nextElementSibling!.className).toBe("blog-tagline");
+    expect(h1.nextElementSibling!.classList.contains("blog-tagline")).toBe(
+      true,
+    );
     expect(h1.nextElementSibling!.textContent).toBe(
       "Notes from building web, mobile and AI products: the decisions, the numbers and what broke.",
     );
@@ -238,7 +240,8 @@ describe("the blog index, raw HTML (MKT-20)", () => {
     expect(doc.querySelector(".blog-empty-feed a")!.getAttribute("href")).toBe(
       "/rss.xml",
     );
-    expect(doc.querySelector(".stateText")!.textContent).toBe(
+    // The inline empty state (StatusState in the system's .c-empty box).
+    expect(doc.querySelector(".blog-empty p")!.textContent).toBe(
       "The first post is on its way.",
     );
   });

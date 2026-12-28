@@ -81,9 +81,15 @@ describe("references (MKT-04 step 6)", () => {
     expect(
       within(first).getByText("Quote number 1 with a concrete result."),
     ).toBeInTheDocument();
-    expect(first.querySelector("figcaption").textContent).toBe(
-      "Name 1Role 1 — Company 1",
-    );
+    // Name, then role and company, as separate runs of text: the space keeps
+    // a screen reader from reading "Name 1Role 1" as one word.
+    const caption = first.querySelector("figcaption");
+    expect(caption.textContent).toBe("Name 1 Role 1 — Company 1");
+    expect([...caption.children].map((part) => part.textContent)).toEqual([
+      "Name 1",
+      "Role 1 — Company 1",
+    ]);
+    expect(first).toHaveClass("c-quote");
   });
 
   it("isCompleteTestimonial wants quote, name, role and company", () => {

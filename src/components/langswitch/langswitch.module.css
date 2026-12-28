@@ -1,44 +1,17 @@
 /* EN/TR switcher (DSG-19 step 7). Sits in the header's right group, left of
-   the theme toggle, as two of the header's tabs (FE-01): --header-height
-   tall like the other tabs (src/header), at least --tap-touch (44px) wide. The active language is marked by weight, an inset
-   underline and aria-current together, never by colour alone; it has no
-   fill, so the underline and the focus outline keep their contrast against the
-   header in both themes. The other language is 400, not 500, so the switcher
-   (now on every page, W11) costs no extra Raleway file; 700 is the active one. */
+   the theme toggle, as two of the header's tabs (.c-tab, FE-01): the system
+   draws the box, the inset focus outline and the current language (weight,
+   inset underline and aria-current together, never colour alone). Layout
+   here: --header-height tall like the other tabs (src/header), at least
+   --tap-touch (44px) wide. */
 .switcher ul {
   display: flex;
   gap: 2px;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .item {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: var(--tap-touch);
   min-height: var(--header-height);
   padding: 0 var(--space-2);
-  background: var(--surface-color);
-  font: 400 var(--fs-sm) / 1 var(--font-body);
-  letter-spacing: 0.04em;
-  text-decoration: none;
-}
-
-.item[aria-current] {
-  font-weight: 700;
-  box-shadow: inset 0 -2px 0 var(--text-color);
-}
-
-a.item:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* Inset like .navAction (src/header): an outward outline would slide under the
-   fixed page frame (.frame, --z-frame) at the top of the header. */
-a.item:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: -4px;
 }

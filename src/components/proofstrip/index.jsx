@@ -38,9 +38,13 @@ export function DotLine({ parts, href }) {
   ));
   if (!href) return <span>{line}</span>;
   return /^https?:\/\//i.test(href) ? (
-    <ExternalLink href={href}>{line}</ExternalLink>
+    <ExternalLink href={href} className="c-link">
+      {line}
+    </ExternalLink>
   ) : (
-    <a href={href}>{line}</a>
+    <a href={href} className="c-link">
+      {line}
+    </a>
   );
 }
 
@@ -73,7 +77,7 @@ export function ProofStrip({ variant = "full" }) {
           {t("proof.companies")}
         </h3>
         <ul
-          className={`${styles.proofCompanies} list-unstyled`}
+          className={styles.proofCompanies}
           aria-labelledby={`${id}-companies`}
         >
           {proof.companies.map((company) => (
@@ -86,10 +90,7 @@ export function ProofStrip({ variant = "full" }) {
         <h3 className={styles.proofLabel} id={`${id}-awards`}>
           {t("proof.awards")}
         </h3>
-        <ul
-          className={`${styles.proofAwards} list-unstyled`}
-          aria-labelledby={`${id}-awards`}
-        >
+        <ul className={styles.proofAwards} aria-labelledby={`${id}-awards`}>
           {proof.awards.map((award) => (
             <li key={award.id}>
               <AwardLine award={award} />
@@ -97,7 +98,7 @@ export function ProofStrip({ variant = "full" }) {
           ))}
         </ul>
         <p className={styles.proofMore}>
-          <Link to={`${lp("/about")}#awards`}>
+          <Link className="c-link" to={`${lp("/about")}#awards`}>
             {t("proof.podiums", { count: awards.length })}
           </Link>
         </p>
@@ -108,15 +109,15 @@ export function ProofStrip({ variant = "full" }) {
           <h3 className={styles.proofLabel}>{t("proof.testimonials")}</h3>
           <div className={styles.proofTestimonials}>
             {references.map((item) => (
-              <figure key={item.id} className={styles.proofTestimonial}>
+              <figure key={item.id} className="c-quote">
                 <blockquote>
                   <p>{item.quote}</p>
                 </blockquote>
                 <figcaption>
                   <span className={styles.proofTestimonialName}>
                     {item.name}
-                  </span>
-                  <span className={styles.proofTestimonialRole}>
+                  </span>{" "}
+                  <span>
                     {item.role} — {item.company}
                   </span>
                 </figcaption>

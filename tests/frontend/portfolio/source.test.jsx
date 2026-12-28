@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { outboundProps } from "../../../src/lib/analytics/outbound.js";
 import { Portfolio } from "../../../src/pages/portfolio";
 import { ROOT, declared, read } from "../hero/support.js";
+import { systemRule } from "../css/support.js";
 
 vi.mock("../../../src/lib/analytics/index.js", () => ({ track: vi.fn() }));
 
@@ -85,11 +86,12 @@ describe("portfolio stylesheet (DSG-08 step 9, DSG-25)", () => {
       "grid-template-columns": "1fr",
     });
     expect(declared(css, ".awardMedia")).toMatchObject({ "aspect-ratio": "1" });
-    // The evidence links of a podium, one per line.
-    expect(declared(css, ".awardLinks")).toMatchObject({
-      display: "grid",
-      gap: "var(--space-1)",
-    });
+    // The evidence links of a podium, one per line: a one-column grid, the
+    // row gap (the first value of `gap`) one spacing step.
+    const links = declared(css, ".awardLinks");
+    expect(links.display).toBe("grid");
+    expect(links).not.toHaveProperty("grid-template-columns");
+    expect(links.gap.split(" ")[0]).toBe("var(--space-1)");
     expect(declared(css, ".awardMedia img")).toMatchObject({
       "object-fit": "cover",
     });
@@ -121,10 +123,24 @@ describe("portfolio stylesheet (DSG-08 step 9, DSG-25)", () => {
   });
 
   it("draws the badge monochrome from the theme tokens", () => {
-    const badge = declared(css, ".cardAward");
-    expect(badge["border-radius"]).toBe("0.75rem");
-    expect(badge.border).toBe("1px solid var(--border-color)");
-    expect(badge.color).toBe("var(--text-color)");
+    // The award badge is the design system's .c-badge: a hairline border in
+    // --c-line (the site's --border-color), text in --c-text, no fill. The
+    // page's own rule adds spacing only.
+    expect(read("src/pages/portfolio/ProjectCard.jsx")).toContain(
+      "className={`c-badge ${styles.cardAward}`}",
+    );
+    const own = declared(css, ".cardAward");
+    for (const prop of ["color", "border", "background", "background-color"]) {
+      expect(own).not.toHaveProperty(prop);
+    }
+    const badge = systemRule("display", ".c-badge");
+    expect(badge.border).toBe("1px solid var(--c-line)");
+    expect(badge.color).toBe("var(--c-text)");
+    expect(badge).not.toHaveProperty("background");
+    expect(badge).not.toHaveProperty("background-color");
+    expect(read("src/styles/tokens.css")).toContain(
+      "--border-color: var(--c-line);",
+    );
   });
 
   it("never moves an image on hover (it is not a link) and never uses transition: all", () => {

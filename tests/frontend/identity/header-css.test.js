@@ -13,6 +13,7 @@
 //     plan, and the design plan holds what FE-01 criterion 1 lists
 import { describe, expect, it } from "vitest";
 import { declared, read } from "../hero/support.js";
+import { systemRule } from "../css/support.js";
 
 const HEADER = read("src/header/header.module.css");
 const TOKENS = read("src/styles/tokens.css");
@@ -22,6 +23,38 @@ const PLAN = read("claudedocs/design/design-plan.md");
 
 // Custom properties of one tokens.css rule, as written.
 const tokens = (selector) => declared(TOKENS, selector);
+
+// The values <html> computes per theme: the site's aliases over the design
+// system's --c-* tokens (src/styles/cengo/parts/tokens.css).
+const system = (selector) => systemRule("tokens", selector, "cengo.tokens");
+const THEMES = {
+  dark: { ...system(":root"), ...tokens(":root") },
+};
+THEMES.light = {
+  ...THEMES.dark,
+  ...system('[data-theme="light"]'),
+  ...tokens('[data-theme="light"]'),
+};
+const resolve = (theme, value) => {
+  const ref = /^var\((--[\w-]+)\)$/.exec(value);
+  return ref ? resolve(theme, theme[ref[1]]) : value;
+};
+const long = (hex) =>
+  hex.length === 4
+    ? `#${[...hex.slice(1)].map((c) => c + c).join("")}`
+    : hex.toLowerCase();
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(long(hex).slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const HEADER_JSX = read("src/header/index.jsx");
 
 describe("navigation panel at every width (owner decision 2026-10-01)", () => {
   it("is a hidden full-screen panel that the menu button opens", () => {
@@ -45,26 +78,68 @@ describe("navigation panel at every width (owner decision 2026-10-01)", () => {
 });
 
 describe("current page (DSG-18 criterion 4)", () => {
+  // The menu links are the design system's .c-nav links (NavLink sets
+  // aria-current="page" on the current one); the header sheet leaves their
+  // decoration to the system.
   it("underlines the current link (2px), the others are plain", () => {
-    expect(declared(HEADER, ".navLink")).toMatchObject({
-      "text-decoration": "none",
-    });
-    expect(declared(HEADER, '.navLink[aria-current="page"]')).toMatchObject({
-      "text-decoration": "underline",
-      "text-decoration-thickness": "2px",
-    });
+    expect(HEADER_JSX).toMatch(/<ul className=\{`c-nav /);
+    expect(HEADER_JSX).toMatch(/<NavLink\b/);
+    expect(declared(HEADER, ".navLink")).not.toHaveProperty("text-decoration");
+    // Resting: the underline is there but transparent, so it does not show.
+    expect(systemRule("nav", ".c-nav a")["text-decoration"]).toBe(
+      "underline 2px transparent",
+    );
+    const current = systemRule("nav", ".c-nav a[aria-current]");
+    expect(
+      Number.parseFloat(current["text-decoration-thickness"]),
+    ).toBeGreaterThanOrEqual(2);
+    // The current underline is a real colour in both themes (>= 3:1).
+    for (const [name, theme] of Object.entries(THEMES)) {
+      const colour = resolve(theme, current["text-decoration-color"]);
+      expect(colour, name).toMatch(/^#[0-9a-f]{3,6}$/i);
+      expect(
+        contrast(colour, resolve(theme, "var(--bg-color)")),
+        name,
+      ).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("gives every header link and button a visible keyboard outline", () => {
-    expect(declared(HEADER, ".navAction:focus-visible")).toMatchObject({
-      outline: "2px solid var(--text-color)",
-    });
-    expect(declared(HEADER, ".siteNavigation a:focus-visible")).toMatchObject({
-      outline: "2px solid var(--text-color)",
-    });
-    expect(declared(HEADER, ".menuFooter a:focus-visible")).toMatchObject({
-      outline: "2px solid var(--text-color)",
-    });
+    // Tabs: the brand, the language switcher, the theme toggle and the menu
+    // button are .c-tab; the menu links .c-nav; the colophon links .c-link.
+    expect(HEADER_JSX.match(/className=\{`c-tab /g)).toHaveLength(3);
+    expect(read("src/components/langswitch/index.jsx")).toMatch(
+      /className=\{`c-tab /,
+    );
+    expect(HEADER_JSX).toContain('className="menu_footer__privacy c-link');
+    expect(read("src/components/SocialLinks.jsx")).toContain(
+      'variant === "text" ? "c-link c-link--quiet"',
+    );
+    for (const [part, selector] of [
+      ["nav", ".c-nav a:focus-visible"],
+      ["text", ".c-link:focus-visible"],
+    ]) {
+      expect(systemRule(part, selector), selector).toMatchObject({
+        outline: "2px solid var(--c-text)",
+      });
+    }
+    // The tab's ring is drawn inside the tab in its text colour, so it has
+    // to stand out from the tab's own fill, also while the menu is open.
+    const tab = systemRule("nav", ".c-tab");
+    const open = systemRule("nav", '.c-tab[aria-expanded="true"]');
+    expect(systemRule("nav", ".c-tab:focus-visible").outline).toBe(
+      "2px solid currentColor",
+    );
+    for (const [name, theme] of Object.entries(THEMES)) {
+      for (const { color, background } of [tab, { ...tab, ...open }]) {
+        expect(
+          contrast(resolve(theme, color), resolve(theme, background)),
+          `${name}: ${color} on ${background}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+    // Nothing in the header sheet takes the ring away again.
+    expect(HEADER).not.toMatch(/outline:\s*(none|0)/);
   });
 });
 
@@ -87,11 +162,11 @@ describe("strip and scroll padding (DSG-22)", () => {
       "scroll-padding-top": "var(--header-offset)",
     });
     const root = tokens(":root");
-    const px = (value) => Number.parseInt(value, 10);
+    const px = (value) => Number.parseInt(resolve(THEMES.dark, value), 10);
     expect(root["--header-offset"]).toBe(
       "calc(2 * var(--frame-size) + var(--header-height))",
     );
-    expect(2 * px(root["--frame-size"]) + px(root["--header-height"])).toBe(70);
+    expect(2 * px("var(--frame-size)") + px("var(--header-height)")).toBe(70);
   });
 
   it("clears the fixed header with the same tokens in the body padding", () => {
@@ -116,28 +191,35 @@ describe("page frame (signature element)", () => {
 
 describe("palette (FE-01 design plan §3)", () => {
   const PALETTE = ["#0c0c0c", "#ffffff", "#000000", "#a3a3a3", "#595959"];
-  const long = (hex) =>
-    hex.length === 4
-      ? `#${[...hex.slice(1)].map((c) => c + c).join("")}`
-      : hex.toLowerCase();
-
   it("maps every solid colour token of both themes to one of the five named colours", () => {
-    for (const selector of [":root", '[data-theme="light"]']) {
-      const colours = Object.entries(tokens(selector)).filter(([, value]) =>
-        value.startsWith("#"),
-      );
-      expect(colours.length, selector).toBeGreaterThanOrEqual(4);
-      for (const [name, value] of colours) {
-        expect(PALETTE, `${selector} ${name}`).toContain(long(value));
+    for (const [name, theme] of Object.entries(THEMES)) {
+      // The site's colour tokens as <html> computes them in this theme.
+      const colours = Object.keys(tokens(":root"))
+        .map((token) => [token, resolve(theme, `var(${token})`)])
+        .filter(([, value]) => value.startsWith("#"));
+      expect(colours.length, name).toBeGreaterThanOrEqual(4);
+      for (const [token, value] of colours) {
+        expect(PALETTE, `${name} ${token}`).toContain(long(value));
       }
     }
   });
 
   it("derives the hairline from the theme instead of adding greys", () => {
-    expect(tokens(":root")["--border-color"]).toBe(
-      "color-mix(in srgb, var(--text-color) 18%, var(--bg-color))",
+    expect(tokens(":root")["--border-color"]).toBe("var(--c-line)");
+    expect(THEMES.dark["--c-line"]).toBe(
+      "color-mix(in srgb, var(--c-text) 18%, var(--c-bg))",
     );
+    // --c-text and --c-bg are the site's text and page colours.
+    for (const theme of Object.values(THEMES)) {
+      expect(resolve(theme, "var(--c-text)")).toBe(
+        resolve(theme, "var(--text-color)"),
+      );
+      expect(long(resolve(theme, "var(--c-bg)"))).toBe(
+        long(resolve(theme, "var(--bg-color)")),
+      );
+    }
     expect(tokens('[data-theme="light"]')).not.toHaveProperty("--border-color");
+    expect(system('[data-theme="light"]')).not.toHaveProperty("--c-line");
   });
 
   it("names the five colours and the hairline rule in the design plan", () => {

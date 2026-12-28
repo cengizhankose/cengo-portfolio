@@ -1,0 +1,88 @@
+/* cengo-design-system 1.6.1 · display · elle değiştirme, kaynağı güncelle */
+@layer cengo.tokens, cengo.base, cengo.components;
+@layer cengo.components {
+  .c-badge { display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; border: 1px solid var(--c-line); color: var(--c-text); font: 500 var(--c-fs-xs)/20px var(--c-font); font-variant-numeric: lining-nums; white-space: nowrap; }
+  .c-badge .c-i { width: 12px; height: 12px; }
+  .c-badge--solid { border-color: var(--c-accent-solid); background: var(--c-accent-solid); color: var(--c-on-accent); font-weight: 600; }
+  .c-badge[data-tone="ok"] { border-color: currentColor; color: var(--c-ok); }
+  .c-badge[data-tone="warn"] { border-color: currentColor; color: var(--c-warn); }
+  .c-badge[data-tone="bad"] { border-color: currentColor; color: var(--c-bad); }
+
+  .c-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); }
+  .c-dot--live { animation: c-rec 1.6s ease-in-out infinite; }
+  @keyframes c-rec { 50% { opacity: .25; } }
+
+  /* Köşe işaretleri: bir alanı çerçevelemeden seçer. */
+  .c-marks::after {
+    content: ""; position: absolute; inset: var(--c-marks-at, -8px); pointer-events: none; --_c: var(--c-text);
+    background:
+      linear-gradient(var(--_c), var(--_c)) 0 0 / 12px 1px, linear-gradient(var(--_c), var(--_c)) 0 0 / 1px 12px,
+      linear-gradient(var(--_c), var(--_c)) 100% 0 / 12px 1px, linear-gradient(var(--_c), var(--_c)) 100% 0 / 1px 12px,
+      linear-gradient(var(--_c), var(--_c)) 0 100% / 12px 1px, linear-gradient(var(--_c), var(--_c)) 0 100% / 1px 12px,
+      linear-gradient(var(--_c), var(--_c)) 100% 100% / 12px 1px, linear-gradient(var(--_c), var(--_c)) 100% 100% / 1px 12px;
+    background-repeat: no-repeat;
+  }
+  .c-marks { position: relative; }
+
+  .c-media { position: relative; display: block; margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: inherit; text-decoration: none; }
+  .c-media__box { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--c-raise-2); box-shadow: 0 0 0 1px var(--c-line); }
+  .c-media__box > :is(img, video, svg) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--c-ease); }
+  .c-media__cap { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: var(--c-2); max-width: calc(100% - 20px); padding: 5px 9px; background: var(--c-bg); font: 500 var(--c-fs-xs)/1.4 var(--c-mono); color: var(--c-text); }
+  a.c-media:hover .c-media__box, button.c-media:hover .c-media__box { box-shadow: 0 0 0 1px var(--c-text); }
+  a.c-media:hover .c-media__box > *, button.c-media:hover .c-media__box > * { transform: scale(1.04); }
+  .c-media:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+
+  /* Kart: üstte ince çizgi, başında kısa parça. Bağlantı başlıktadır (ya da __go), tıklama alanı bütün karttır.
+     Üzerine gelince tek jest: parça çizgiyi doldurur, ok sağdan çıkıp soldan girer, görsel yaklaşır. Tıklanmayan kartta parça gridir ve tepki vermez. */
+  .c-card { position: relative; display: grid; align-content: start; gap: var(--c-2); padding: calc(var(--c-3) + 2px) 0 var(--c-3); min-width: 0; }
+  .c-card::before, .c-card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+  .c-card::before { border-top: 1px solid var(--c-line); transform-origin: left; }
+  .c-card:not(:has(.c-card__title a, .c-card__go))::after { background: var(--c-edge); clip-path: inset(0 calc(100% - 40px) 0 0); animation: none; }
+  .c-card::after { height: 2px; background: var(--c-accent); clip-path: inset(0 calc(100% - 40px) 0 0); transition: clip-path .5s var(--c-ease); }
+  .c-card__title { margin: 0; font: 400 var(--c-fs-lg)/1.25 var(--c-display); font-synthesis: none; }
+  .c-card__title a { color: inherit; text-decoration: none; }
+  .c-card__title a::after { content: ""; position: absolute; inset: 0; }
+  .c-card :is(.c-card__title a, .c-card__go):focus-visible { outline: none; }
+  .c-card:has(.c-card__title a:focus-visible, .c-card__go:focus-visible) { outline: 2px solid var(--c-text); outline-offset: 6px; }
+  .c-card p { margin: 0; }
+  .c-card p:not(.c-card__title) { color: var(--c-muted); }
+  .c-card :is(a, button):not(.c-card__title a, .c-card__go) { position: relative; z-index: 1; }
+  .c-card > .c-media { margin-bottom: var(--c-2); }
+  .c-card > .c-media .c-media__box > * { transition: transform .6s var(--c-ease); }
+  .c-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--c-fs-sm); color: var(--c-muted); }
+  /* Ok: başlık bağlantısının ilk satırında, sağda. Kartı kendi "devamı" bağlantısı (__go) taşıyorsa ok oradadır. */
+  .c-card:not(:has(.c-card__go)) .c-card__title:has(a)::before {
+    content: ""; float: right; width: 20px; height: 20px; margin: 5px 0 0 12px; background: var(--c-muted);
+    -webkit-mask: var(--_arrow) 0 0 / 20px 20px repeat-x; mask: var(--_arrow) 0 0 / 20px 20px repeat-x;
+    --_arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M3 10h13M11 5l5 5-5 5'/%3E%3C/svg%3E");
+    transition: background-color var(--c-fast);
+  }
+  .c-card__go::after { content: ""; position: absolute; inset: 0; }
+
+  .c-card:has(.c-card__title a:focus-visible, .c-card__go:focus-visible)::after, .c-card:active::after { clip-path: inset(0 0 0 0); }
+  @media (hover: hover) {
+    .c-card:hover::after { clip-path: inset(0 0 0 0); }
+    /* Kayma yalnız gelirken: ayrılınca ok geri sarmaz (20px tam bir tur, sıfırlanması görünmez). */
+    .c-card:hover .c-card__title:has(a)::before { background: var(--c-text); -webkit-mask-position: 20px 0; mask-position: 20px 0; transition: background-color var(--c-fast), -webkit-mask-position .5s var(--c-ease), mask-position .5s var(--c-ease); }
+    .c-card:hover .c-card__go > .c-go { transform: translateX(6px); }
+    .c-card:has(.c-card__title a, .c-card__go):hover > .c-media .c-media__box { box-shadow: 0 0 0 1px var(--c-text); }
+    .c-card:has(.c-card__title a, .c-card__go):hover > .c-media .c-media__box > * { transform: scale(1.04); }
+  }
+  /* Kart ekrana girdikçe ince çizgi soldan çizilir. Dokunmatikte fare olmadığı için parça da kaydırmayla dolar. Desteklemeyen tarayıcıda durağan kalır. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .c-card { view-timeline: --c-card; }
+      .c-card::before { animation: c-draw linear both; animation-timeline: --c-card; animation-range: entry 10% entry 100%; }
+    }
+    @media (prefers-reduced-motion: no-preference) and (hover: none) {
+      .c-card::after { animation: c-fill linear both; animation-timeline: --c-card; animation-range: contain 0% contain 45%; }
+    }
+  }
+  @keyframes c-draw { from { transform: scaleX(0); } }
+  @keyframes c-fill { to { clip-path: inset(0 0 0 0); } }
+  /* Yüksek karşıtlık modu zemin renklerini siler: parça ve ok zeminle çizilir. */
+  @media (forced-colors: active) { .c-card::after, .c-card__title:has(a)::before { forced-color-adjust: none; background: CanvasText; } }
+  .c-quote { margin: 0; padding-left: var(--c-3); border-left: 2px solid var(--c-accent); }
+  .c-quote blockquote { margin: 0 0 var(--c-2); font: 400 var(--c-fs-md)/1.4 var(--c-display); font-synthesis: none; }
+  .c-quote figcaption { font-size: var(--c-fs-sm); color: var(--c-muted); }
+}

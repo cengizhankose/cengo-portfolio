@@ -5,8 +5,7 @@
 // inside the link, no 'Send' literal, tracking through track() only, no
 // static EmailJS import) and the analytics catalogue (no event that does not
 // exist).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,72 +13,54 @@ import {
   EVENT_NAMES,
   isKnownEvent,
 } from "../../../src/lib/analytics/events.js";
-
-const ROOT = process.cwd();
-const read = (file) => readFileSync(join(ROOT, file), "utf8");
-
-// Declarations of the first rule whose selector list contains `selector`.
-function declarations(css, selector) {
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selectors = match[1].split(",").map((part) => part.trim());
-    if (selectors.includes(selector)) {
-      return Object.fromEntries(
-        match[2]
-          .split(";")
-          .map((decl) => decl.trim())
-          .filter(Boolean)
-          .map((decl) => {
-            const colon = decl.indexOf(":");
-            return [decl.slice(0, colon).trim(), decl.slice(colon + 1).trim()];
-          }),
-      );
-    }
-  }
-  return null;
-}
+import { ROOT, read, stripComments, systemRule } from "../css/support.js";
 
 const HOME_CSS = read("src/pages/home/home.module.css");
 const HOME = read("src/pages/home/index.jsx");
 const CONTACT = read("src/pages/contact/index.jsx");
 
-const BUTTON_CSS = read("src/components/actionbutton/button.module.css");
+// The hero's button and evidence link are the design system's .c-btn and
+// .c-link: their rules live in the vendored parts (never edited).
+const RING = { outline: "2px solid var(--c-text)", "outline-offset": "3px" };
 
 describe("hero button (DSG-28)", () => {
   it("has a 2px solid text-colour focus ring outside the button box", () => {
-    expect(declarations(BUTTON_CSS, ".button:focus-visible")).toEqual({
-      outline: "2px solid var(--text-color)",
-      "outline-offset": "3px",
-    });
+    expect(systemRule("button", ".c-btn:focus-visible")).toEqual(RING);
+    // --c-text is the site's text colour (src/styles/tokens.css).
+    expect(read("src/styles/tokens.css")).toContain(
+      "--text-color: var(--c-text);",
+    );
   });
 
   it("the evidence link has the same ring", () => {
-    expect(declarations(HOME_CSS, ".textLink:focus-visible")).toEqual({
-      outline: "2px solid var(--text-color)",
-      "outline-offset": "3px",
-    });
+    expect(systemRule("text", ".c-link:focus-visible")).toEqual(RING);
   });
 
-  it("beats Bootstrap's .btn:focus-visible by layer, not by specificity (FE-20)", () => {
-    // Bootstrap is compiled into `@layer vendor`; the module is unlayered, so
-    // a single class wins over Bootstrap's (0,2,0) selector.
+  it("the system's ring is not beaten by Bootstrap: cengo is layered above vendor (FE-20)", () => {
     expect(read("src/styles/bootstrap-subset.scss")).toMatch(
       /@layer vendor \{/,
     );
-    expect(BUTTON_CSS).not.toMatch(/@layer/);
+    const order = /@layer ([\w, ]+);/.exec(read("src/styles/layers.css"))[1];
+    const layers = order.split(/,\s*/);
+    expect(layers.indexOf("vendor")).toBeLessThan(layers.indexOf("cengo"));
+    // No local rule restyles the hero button.
+    expect(stripComments(HOME_CSS)).not.toMatch(/c-btn|button_h/);
   });
 
   it("the button does not animate its outline (no `transition: all`)", () => {
-    const rule = declarations(BUTTON_CSS, ".button");
-    expect(rule["transition-property"]).toBeDefined();
-    expect(rule["transition-property"]).not.toMatch(/all|outline/);
-    expect(rule.transition).toBeUndefined();
+    const rule = systemRule("button", ".c-btn");
+    const animated = rule["transition-property"] ?? rule.transition;
+    expect(animated).toBeDefined();
+    expect(animated).not.toMatch(/all|outline/);
   });
 
   // FE-01: the sliding fill layers of the template's button kit are gone;
-  // the hero uses the site's one button style.
-  it("has no ring-layer kit left in the button stylesheet", () => {
-    expect(BUTTON_CSS).not.toMatch(/\.ring|hasRings/);
+  // the hero uses the design system's one button style.
+  it("has no ring-layer kit left (the button stylesheet is gone)", () => {
+    expect(
+      existsSync(`${ROOT}/src/components/actionbutton/button.module.css`),
+    ).toBe(false);
+    expect(HOME).not.toMatch(/\.ring|hasRings/);
   });
 
   it("the old About button style is gone", () => {
@@ -93,7 +74,7 @@ describe("hero markup (DSG-28, MKT-19)", () => {
     const button = HOME.slice(start, HOME.indexOf("</Link>", start));
     expect(start).toBeGreaterThan(0);
     expect(button).not.toMatch(/<div\b/);
-    expect(button).toContain("className={`${button.button} btn`}");
+    expect(button).toContain('className="c-btn c-btn--primary"');
     expect(HOME).not.toContain("button_p");
   });
 

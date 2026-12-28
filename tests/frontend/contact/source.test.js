@@ -3,95 +3,173 @@
 // Static checks for the contact package. jsdom loads no stylesheets, so the
 // DSG-04 / DSG-13 computed-style criteria are checked on the CSS source; the
 // grep criteria of MKT-11, MKT-09, SEC-24 and FE-24 run on the files.
-import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { readdirSync } from "node:fs";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
+import {
+  ROOT as ROOT_DIR,
+  declared,
+  read,
+  stripComments,
+  systemRule,
+} from "../css/support.js";
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const read = (file) => readFileSync(`${ROOT}${file}`, "utf8");
+const ROOT = `${ROOT_DIR}/`;
 
-// Declarations of the first rule whose selector list contains `selector`.
-function declarations(css, selector) {
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selectors = match[1].split(",").map((part) => part.trim());
-    if (selectors.includes(selector)) {
-      return Object.fromEntries(
-        match[2]
-          .split(";")
-          .map((decl) => decl.trim())
-          .filter(Boolean)
-          .map((decl) => {
-            const colon = decl.indexOf(":");
-            return [decl.slice(0, colon).trim(), decl.slice(colon + 1).trim()];
-          }),
-      );
-    }
-  }
-  return null;
+// The design system's colour values per theme (src/styles/cengo/parts/
+// tokens.css): dark on :root, light overrides on [data-theme="light"].
+const SYSTEM = {
+  dark: systemRule("tokens", ":root", "cengo.tokens"),
+  light: {
+    ...systemRule("tokens", ":root", "cengo.tokens"),
+    ...systemRule("tokens", '[data-theme="light"]', "cengo.tokens"),
+  },
+};
+
+// A `var(--c-x)` (or a literal) resolved to its #hex value in `theme`.
+function resolve(value, theme) {
+  const name = /^var\((--c-[\w-]+)\)$/.exec(value)?.[1];
+  return name ? resolve(SYSTEM[theme][name], theme) : value;
 }
 
+// WCAG 2.x contrast ratio for #rgb / #rrggbb.
+function contrast(a, b) {
+  const luminance = (hex) => {
+    const full =
+      hex.length === 4 ? hex.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") : hex;
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(full.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const THEMES = ["dark", "light"];
+const field = (selector) => systemRule("form", selector);
+
+// jsdom loads no CSS: the fields, labels, button and alert are the design
+// system's (.c-field__label, .c-input, .c-btn, .c-alert), so the checks read
+// its rules and resolve its --c-* values in both themes.
 describe("contact form styles (DSG-04, DSG-13)", () => {
   const css = read("src/pages/contact/contact.module.css");
+  const page = read("src/pages/contact/index.jsx");
 
-  it("colours labels with the text token", () => {
-    expect(
-      declarations(css, ".contactForm :global(.form-label)"),
-    ).toMatchObject({
-      color: "var(--text-color)",
-    });
+  it("colours labels with the text colour, AA on the page in both themes", () => {
+    expect(page.match(/className="c-field__label"/g)).toHaveLength(4);
+    const label = field(".c-field__label");
+    expect(label.color).toBe("var(--c-text)");
+    for (const theme of THEMES) {
+      expect(
+        contrast(resolve(label.color, theme), resolve("var(--c-bg)", theme)),
+        theme,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    // No local rule recolours them.
+    expect(stripComments(css)).not.toMatch(/label/);
   });
 
-  it("colours placeholders with the --text-muted token at full opacity", () => {
-    expect(
-      declarations(css, ".contactForm :global(.form-control)::placeholder"),
-    ).toEqual({ color: "var(--text-muted)", opacity: "1" });
+  it("colours placeholders with the muted colour at full opacity, AA on the field at rest and focused", () => {
+    expect(field(".c-input::placeholder")).toEqual({
+      color: "var(--c-muted)",
+      opacity: "1",
+    });
+    // The site's --text-muted is the same value (src/styles/tokens.css).
+    const tokens = read("src/styles/tokens.css");
+    expect(declared(tokens, ":root")["--text-muted"]).toBe(
+      SYSTEM.dark["--c-muted"],
+    );
+    expect(declared(tokens, '[data-theme="light"]')["--text-muted"]).toBe(
+      SYSTEM.light["--c-muted"],
+    );
+    const rest = field(".c-input").background;
+    const focused = field(".c-input:focus-visible")["background-color"];
+    for (const theme of THEMES) {
+      for (const bg of [rest, focused]) {
+        expect(
+          contrast(resolve("var(--c-muted)", theme), resolve(bg, theme)),
+          `${theme} on ${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
-  it("keeps the focused field on the theme colours without the blue glow", () => {
-    expect(
-      declarations(css, ".contactForm :global(.form-control):focus"),
-    ).toEqual({
-      color: "var(--text-color)",
-      "background-color": "var(--bg-color)",
-      "border-color": "var(--text-color)",
-      "box-shadow": "none",
-    });
+  it("keeps the focused field on the theme colours without a glow", () => {
+    const input = field(".c-input");
+    const focus = field(".c-input:focus-visible");
+    expect(input.color).toBe("var(--c-text)");
+    expect(focus["border-color"]).toBe("var(--c-text)");
+    expect(focus["background-color"]).toBe("var(--c-raise)");
+    // The shorthand would drop the select's arrow (a background-image).
+    for (const state of [":focus-visible", ":disabled"]) {
+      expect(field(`.c-input${state}`)).not.toHaveProperty("background");
+    }
+    for (const rule of [input, focus]) {
+      expect(rule).not.toHaveProperty("box-shadow");
+    }
+    for (const theme of THEMES) {
+      expect(
+        contrast(
+          resolve(input.color, theme),
+          resolve(focus["background-color"], theme),
+        ),
+        theme,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  it("draws a 2px solid text-colour ring on focus-visible fields and the button", () => {
-    expect(
-      declarations(css, ".contactForm :global(.form-control):focus-visible"),
-    ).toEqual({
-      outline: "2px solid var(--text-color)",
-      "outline-offset": "2px",
-    });
-    expect(
-      declarations(
-        read("src/components/actionbutton/button.module.css"),
-        ".button:focus-visible",
-      ),
-    ).toEqual({
-      outline: "2px solid var(--text-color)",
+  it("draws a 2px solid text-colour ring on focus-visible fields, the button and the alert", () => {
+    expect(field(".c-input:focus-visible").outline).toBe(
+      "2px solid var(--c-text)",
+    );
+    expect(page).toMatch(
+      /className=\{`c-btn c-btn--primary c-btn--lg \$\{styles\.submit\}`\}/,
+    );
+    expect(systemRule("button", ".c-btn:focus-visible")).toEqual({
+      outline: "2px solid var(--c-text)",
       "outline-offset": "3px",
     });
-    expect(declarations(css, ".resultAlert:focus-visible")).toEqual({
-      outline: "2px solid var(--text-color)",
+    expect(systemRule("feedback", ".c-alert:focus-visible")).toEqual({
+      outline: "2px solid var(--c-text)",
       "outline-offset": "2px",
     });
   });
 
-  it("leaves field spacing to the mb-3 wrappers (DSG-34)", () => {
-    const inputs = declarations(
-      css,
-      ".contactForm input:global(.form-control)",
+  it("spaces the fields with the form's gap, not margins on the fields (DSG-34)", () => {
+    expect(declared(css, ".contactForm")).toMatchObject({
+      display: "grid",
+      gap: "var(--space-3)",
+    });
+    expect(field(".c-input").margin).toBe("0");
+    expect(stripComments(css)).not.toMatch(/c-input[^{]*\{[^}]*margin/);
+  });
+
+  it("tells success from error by the alert's tone, each edge 3:1 on the page", () => {
+    expect(page).toMatch(
+      /data-tone=\{formData\.status === "success" \? "ok" : "bad"\}/,
     );
-    expect(inputs).not.toHaveProperty("margin-bottom");
+    expect(page).toMatch(/role="alert"/);
+    const alert = (selector) => systemRule("feedback", selector);
+    expect(alert(".c-alert")["border-left"]).toBe("3px solid var(--_t)");
+    const ok = alert('.c-alert[data-tone="ok"]')["--_t"];
+    const bad = alert('.c-alert[data-tone="bad"]')["--_t"];
+    expect([ok, bad]).toEqual(["var(--c-ok)", "var(--c-bad)"]);
+    for (const theme of THEMES) {
+      const [okHex, badHex] = [resolve(ok, theme), resolve(bad, theme)];
+      expect(okHex).not.toBe(badHex);
+      for (const edge of [okHex, badHex]) {
+        expect(
+          contrast(edge, resolve("var(--c-bg)", theme)),
+          `${theme} ${edge}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it("moves the honeypot off screen instead of display:none", () => {
-    const trap = declarations(css, ".honeypot");
+    const trap = declared(css, ".honeypot");
     expect(trap).toMatchObject({ position: "absolute", left: "-10000px" });
     expect(trap).not.toHaveProperty("display");
   });

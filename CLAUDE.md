@@ -170,8 +170,9 @@ Credentials never touch the disk.
 ### Stack
 - **React 19.2** + **Vite 7** (client and SSR builds), **React Router 7**, **SWR** for blog data; **Hono** on Bun for the
   server; **Postgres** through **drizzle-orm** + **postgres.js**; **zod** for API input.
-- UI: a **Bootstrap 5.3 SCSS subset** (`src/styles/bootstrap-subset.scss`, no Bootstrap JS) plus **react-bootstrap** (its Alert
-  pulls `react-transition-group` in transitively; do not import that package directly) and **CSS Modules**.
+- UI: the **cengo design system** (`c-*` classes, vendored in `src/styles/cengo`), a **Bootstrap 5.3 SCSS subset** for reboot,
+  grid and a few utilities (`src/styles/bootstrap-subset.scss`, no Bootstrap JS), **react-bootstrap** for the grid components
+  and **CSS Modules** for layout.
 - The browser layer is JavaScript (JSX), the server layer TypeScript. There is no path alias: use relative imports.
 
 ### Server (`server.ts`, `src/api`, `src/server`, `src/db`)
@@ -280,10 +281,12 @@ Credentials never touch the disk.
   `src/lib/prefetch.js` + `src/hooks/useIntentPrefetch.js` (intent preload), `src/lib/postGroups.js` (the T-12 second group:
   Turkish posts without an English translation), `src/lib/api.js` (relative `/api` base, `ApiError` from the T-01 envelope).
   Markdown renders through `src/lib/markdown/` (react-markdown, a strict sanitize schema, a diagram SVG sanitiser).
-- **Styling (FE-20):** cascade layers are declared in `src/styles/layers.css` (`vendor, tokens, base`; component styles are
-  unlayered and win); `src/styles/tokens.css` is the one place for colour, type, spacing, layer and motion values (dark
-  `:root`, light through `data-theme`); `src/styles/base.css` holds element defaults; `src/index.css` imports tokens and base into
-  their layers. Component and page styles are **CSS Modules** next to the component (`App.module.css`, `home.module.css`, ...,
+- **Styling (FE-20):** cascade layers are declared in `src/styles/layers.css` (`vendor, tokens, base, cengo`; component styles
+  are unlayered and win). Buttons, fields, badges, cards, alerts, links and titles are the design system's `c-*` classes.
+  `src/styles/cengo` is a generated copy: never edit it; change the `cengo-design-system` repo and run `npm run sync` there
+  (`tests/frontend/css-arch` fails on a hand edit). `src/styles/tokens.css` keeps the site's token names as aliases of the
+  system's `--c-*` values (`data-theme` switches both); `src/styles/base.css` holds element defaults; `src/index.css` imports
+  them. Component and page styles are **CSS Modules** next to the component (`App.module.css`, `home.module.css`, ...,
   camelCase class names; `src/pages/blog/style.css` is the one plain stylesheet, for the post body). In tests the class names
   stay as written (the `bunfig.toml` preload for Bun, `css.modules.classNameStrategy: "non-scoped"` for Vitest). Never write a
   colour, z-index or font stack in a rule: use a token. Fonts are self-hosted (`public/fonts/v1`, `src/styles/fonts.css`).

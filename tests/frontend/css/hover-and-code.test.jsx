@@ -6,12 +6,14 @@
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST_EN, POST_TR, json, renderBlog } from "../blog/support.jsx";
-import { declared, read, stylesheets } from "./support.js";
+import { declared, read, stylesheets, systemRule } from "./support.js";
 import { GLOBAL_CSS } from "../css-arch/global-css.js";
 
 const INDEX = GLOBAL_CSS;
-const HEADER = read("src/header/header.module.css");
 const BLOG = read("src/pages/blog/style.css");
+// The vendored design system the site imports (src/index.css): its
+// components sit in @layer cengo.components.
+const dsRule = (part, selector) => systemRule(part, selector);
 
 // --- tokens and contrast --------------------------------------------------
 
@@ -22,8 +24,18 @@ function tokens(selector) {
     ),
   );
 }
-const DARK = tokens(":root");
-const LIGHT = { ...DARK, ...tokens('[data-theme="light"]') };
+// The site's tokens alias the system's --c-* values; resolve them through
+// the vendored tokens (dark on :root, light on [data-theme="light"]).
+const dsTokens = (selector) => systemRule("tokens", selector, "cengo.tokens");
+const DARK = {
+  ...dsTokens(":root"),
+  ...tokens(":root"),
+};
+const LIGHT = {
+  ...DARK,
+  ...dsTokens('[data-theme="light"]'),
+  ...tokens('[data-theme="light"]'),
+};
 
 function luminance(hex) {
   const full =
@@ -38,7 +50,10 @@ const contrast = (a, b) => {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
-const token = (theme, value) => theme[/^var\((--[\w-]+)\)$/.exec(value)[1]];
+const token = (theme, value) => {
+  const resolved = theme[/^var\((--[\w-]+)\)$/.exec(value)[1]];
+  return resolved.startsWith("var(") ? token(theme, resolved) : resolved;
+};
 
 describe("inline code (DSG-26)", () => {
   const inline = declared(BLOG, ".markdown-body code");
@@ -49,10 +64,11 @@ describe("inline code (DSG-26)", () => {
       color: "var(--text-color)",
       border: "1px solid var(--border-color)",
     });
-    // FE-01: one declaration, 18% of the text colour over the page (dark
-    // ~#383838, light ~#d1d1d1; it was #3a3a3a / #d4d4d4).
-    expect(DARK["--border-color"]).toBe(
-      "color-mix(in srgb, var(--text-color) 18%, var(--bg-color))",
+    // FE-01: one declaration, the system's hairline (18% of the text colour
+    // over the page), which follows data-theme by itself.
+    expect(DARK["--border-color"]).toBe("var(--c-line)");
+    expect(DARK["--c-line"]).toBe(
+      "color-mix(in srgb, var(--c-text) 18%, var(--c-bg))",
     );
     expect(tokens('[data-theme="light"]')).not.toHaveProperty("--border-color");
   });
@@ -91,28 +107,31 @@ describe("hover changes something visible (DSG-27)", () => {
     });
   });
 
-  // [stylesheet, resting rule, hover rule]: the hover rule sets
-  // text-decoration(-line/-thickness) or opacity to something the resting
-  // rule does not have.
+  // [resting rule, hover rule, stylesheet rules]: the hover rule sets
+  // text-decoration(-line/-thickness/-color) or opacity to something the
+  // resting rule does not have. The header tabs, the menu links, text links
+  // and card titles are the design system's.
+  const site = (css) => (selector) => declared(css, selector);
+  const ds = (part) => (selector) => dsRule(part, selector);
   it.each([
-    [HEADER, ".navAction", ".navAction:hover"],
-    [HEADER, ".navLink", ".navLink:hover"],
-    [HEADER, ".footerSocial a", ".footerSocial a:hover"],
-    [BLOG, ".blog-post-title a", ".blog-post-title a:hover"],
-    [BLOG, ".blog-post-byline a", ".blog-post-byline a:hover"],
-    [BLOG, ".markdown-body a", ".markdown-body a:hover"],
+    [".c-tab", ".c-tab:hover", ds("nav")],
+    [".c-nav a", ".c-nav a:hover", ds("nav")],
+    [".c-link", ".c-link:hover", ds("text")],
+    [".c-link--quiet", ".c-link--quiet:hover", ds("text")],
+    [".markdown-body a", ".markdown-body a:hover", site(BLOG)],
     [
-      read("src/components/socialicons/socialicons.module.css"),
       ".rail a",
       ".rail a:hover",
+      site(read("src/components/socialicons/socialicons.module.css")),
     ],
-  ])("%#: %s", (css, resting, hover) => {
-    const before = declared(css, resting);
-    const after = declared(css, hover);
+  ])("%s -> %s", (resting, hover, rule) => {
+    const before = rule(resting);
+    const after = rule(hover);
     const visible = [
       "text-decoration",
       "text-decoration-line",
       "text-decoration-thickness",
+      "text-decoration-color",
       "opacity",
     ].filter((prop) => prop in after && after[prop] !== before[prop]);
     expect(visible.length, `${hover} ${JSON.stringify(after)}`).toBeGreaterThan(
@@ -121,38 +140,50 @@ describe("hover changes something visible (DSG-27)", () => {
   });
 
   it("keeps the underline off links drawn as buttons", () => {
-    expect(
-      declared(
-        read("src/components/actionbutton/button.module.css"),
-        ".button:hover",
-      ),
-    ).toMatchObject({
+    expect(dsRule("button", ".c-btn:hover")).toMatchObject({
       "text-decoration": "none",
     });
-    expect(
-      declared(read("src/pages/about/about.module.css"), ".ctaButton:hover"),
-    ).toMatchObject({ "text-decoration": "none" });
+  });
+});
+
+// The card answers with its line and its arrow instead of an underline.
+describe("card hover (DSG-27)", () => {
+  const at = ["@layer cengo.components", "@media (hover: hover)"];
+  const css = read("src/styles/cengo/parts/display.css").replace(
+    /@layer [^{};]+;/g,
+    "",
+  );
+
+  it("fills the line and moves the arrow of a card that is one link", () => {
+    const line = declared(css, ".c-card:hover::after", at);
+    expect(dsRule("display", ".c-card::after")["clip-path"]).toMatch(/40px/);
+    expect(line["clip-path"]).toBe("inset(0 0 0 0)");
+    const arrow = declared(
+      css,
+      ".c-card:hover .c-card__title:has(a)::before",
+      at,
+    );
+    expect(arrow["mask-position"]).toBe("20px 0");
   });
 });
 
 describe("the whole blog card is the link (DSG-27 steps 3-4)", () => {
   it("stretches the title link over the card and rings the card on focus", () => {
-    expect(declared(BLOG, ".blog-card")).toMatchObject({
+    expect(dsRule("display", ".c-card")).toMatchObject({
       position: "relative",
     });
-    expect(declared(BLOG, ".blog-post-title a::after")).toMatchObject({
+    expect(dsRule("display", ".c-card__title a::after")).toMatchObject({
       content: '""',
       position: "absolute",
       inset: "0",
     });
-    expect(declared(BLOG, ".blog-card:hover .blog-post-title a")).toMatchObject(
-      {
-        "text-decoration": "underline",
-      },
-    );
-    expect(declared(BLOG, ".blog-card:focus-within")).toMatchObject({
-      outline: "2px solid var(--text-color)",
-      "outline-offset": "4px",
+    expect(
+      dsRule(
+        "display",
+        ".c-card:has(.c-card__title a:focus-visible, .c-card__go:focus-visible)",
+      ),
+    ).toMatchObject({
+      outline: "2px solid var(--c-text)",
     });
   });
 
@@ -171,7 +202,7 @@ describe("the whole blog card is the link (DSG-27 steps 3-4)", () => {
     it("has exactly one link per card, inside the title, to the post", async () => {
       renderBlog("/blog");
       await screen.findByRole("link", { name: POST_EN.title });
-      const cards = [...document.querySelectorAll(".blog-card")];
+      const cards = [...document.querySelectorAll(".blog-card.c-card")];
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         const links = card.querySelectorAll("a");

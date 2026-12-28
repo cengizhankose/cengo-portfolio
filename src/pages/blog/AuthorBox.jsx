@@ -41,13 +41,16 @@ export default function AuthorBox({ lang }) {
         <p className="author-box__bio">{bio}</p>
         <ul className="author-box__links">
           <li>
-            <Link to={localePath(staticLocale(lang), "/about")}>
+            <Link
+              className="c-link"
+              to={localePath(staticLocale(lang), "/about")}
+            >
               {t("post.readStory")}
             </Link>
           </li>
           {profiles.map(({ id, label, url }) => (
             <li key={id}>
-              <ExternalLink href={url} me locale={lang}>
+              <ExternalLink className="c-link" href={url} me locale={lang}>
                 {label}
               </ExternalLink>
             </li>

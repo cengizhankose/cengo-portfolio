@@ -35,26 +35,29 @@ export function FeaturedWork() {
       aria-labelledby="home-work-title"
     >
       <Container>
-        <h2 className="h3 py-4" id="home-work-title">
+        <h2 className="c-title py-4" id="home-work-title">
           {t("home.workTitle")}
         </h2>
-        <ul className={`${styles.workGrid} list-unstyled`}>
+        <ul className={styles.workGrid}>
           {items.map(({ project, text }) => (
-            <li key={project.id} className={styles.workCard}>
+            <li key={project.id} className={`c-card ${styles.workCard}`}>
               {text.awardLabel && (
-                <p className={styles.workAward}>
+                <p className={`c-badge ${styles.badge}`}>
                   <FaTrophy aria-hidden="true" focusable="false" />{" "}
                   {text.awardLabel}
                 </p>
               )}
-              <h3 className={`h5 ${styles.workTitle}`}>{text.title}</h3>
-              <p className={styles.workResult}>{text.result}</p>
-              <p className={styles.workLink}>
+              <h3 className="c-card__title">{text.title}</h3>
+              <p>{text.result}</p>
+              <p>
                 <Link
                   to={`${lp("/portfolio")}#project-${project.id}`}
-                  className={styles.textLink}
+                  className="c-link c-card__go"
                 >
-                  {t("home.workCase")} <span aria-hidden="true">→</span>
+                  {t("home.workCase")}
+                  <span className="c-go" aria-hidden="true">
+                    →
+                  </span>
                   <span className="visually-hidden"> {text.title}</span>
                 </Link>
               </p>
@@ -62,8 +65,11 @@ export function FeaturedWork() {
           ))}
         </ul>
         <p className={styles.sectionMore}>
-          <Link to={lp("/portfolio")} className={styles.textLink}>
-            {t("home.workAll")} <span aria-hidden="true">→</span>
+          <Link to={lp("/portfolio")} className="c-link">
+            {t("home.workAll")}
+            <span className="c-go" aria-hidden="true">
+              →
+            </span>
           </Link>
         </p>
       </Container>

@@ -14,6 +14,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +57,7 @@ const submitButton = () => document.querySelector("button[type=submit]");
 async function fillForm(user) {
   await user.type(screen.getByLabelText("Name"), TYPED.name);
   await user.type(screen.getByLabelText("Email"), TYPED.email);
-  await user.selectOptions(screen.getByLabelText("Project type"), "web");
+  await pick(user, "Project type", "Web app");
   await user.type(screen.getByLabelText("Message"), TYPED.message);
 }
 
@@ -82,7 +83,9 @@ describe("labels (DSG-04, FE-15)", () => {
     renderContact();
 
     for (const label of ["Name", "Email", "Project type", "Message"]) {
-      expect(screen.getByLabelText(label)).toBeInstanceOf(HTMLElement);
+      expect(
+        screen.getByLabelText(label, { selector: "input, select, textarea" }),
+      ).toBeInstanceOf(HTMLElement);
     }
     const labels = [
       ...document.querySelectorAll(`.${contact.contactForm} label`),
@@ -130,7 +133,9 @@ describe("failed send (MKT-11, DSG-05, FE-15, FE-36)", () => {
 
     const alert = await screen.findByRole("alert");
     expect(values()).toEqual([TYPED.name, TYPED.email, TYPED.message]);
-    expect(alert).toHaveClass("alert-danger");
+    // The design system's alert, toned as an error (red edge, --c-bad).
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "bad");
     expect(alert).toHaveTextContent(
       "Your message couldn’t be sent. Please try again or email me directly.",
     );
@@ -140,8 +145,8 @@ describe("failed send (MKT-11, DSG-05, FE-15, FE-36)", () => {
     const link = within(alert).getByRole("link", { name: /email me/i });
     expect(link.getAttribute("href")).toMatch(/^mailto:/);
     expect(link).toHaveAttribute("href", `mailto:${email}`);
-    // Readable on the alert background: Bootstrap's alert link colour.
-    expect(link).toHaveClass("alert-link");
+    // Readable in the alert: the design system's link (text colour, underlined).
+    expect(link).toHaveClass("c-link");
     // The raw error is only logged.
     expect(consoleError).toHaveBeenCalled();
   });
@@ -187,7 +192,7 @@ describe("failed send (MKT-11, DSG-05, FE-15, FE-36)", () => {
     await user.click(submitButton());
 
     expect(emailjs.send).toHaveBeenCalledTimes(2);
-    expect(await screen.findByRole("alert")).toHaveClass("alert-success");
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-tone", "ok");
     expect(values()).toEqual(["", "", ""]);
   });
 
@@ -200,7 +205,7 @@ describe("failed send (MKT-11, DSG-05, FE-15, FE-36)", () => {
     await user.click(submitButton());
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveClass("alert-danger");
+    expect(alert).toHaveAttribute("data-tone", "bad");
     expect(alert).toHaveTextContent(
       "You can send one message every 30 seconds. Wait a moment and try again, or email me directly.",
     );
@@ -263,7 +268,8 @@ describe("successful send (MKT-11, DSG-05, FE-15)", () => {
     await user.click(submitButton());
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveClass("alert-success");
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "ok");
     expect(alert).toHaveTextContent(
       "Got it. I’ll reply to your email within 2 business days. Meanwhile, have a look at my latest post.",
     );
@@ -421,7 +427,7 @@ describe("honeypot (SEC-24)", () => {
 
     await user.click(submitButton());
 
-    expect(await screen.findByRole("alert")).toHaveClass("alert-success");
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-tone", "ok");
     expect(emailjs.send).toHaveBeenCalledTimes(0);
     expect(values()).toEqual(["", "", ""]);
     expect(document.getElementById(HONEYPOT).value).toBe("");

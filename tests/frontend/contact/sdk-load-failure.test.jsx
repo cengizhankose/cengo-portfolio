@@ -4,6 +4,7 @@
 // every import of the SDK in this file rejects.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,13 +41,14 @@ describe("SDK chunk not loaded", () => {
     );
     await user.type(screen.getByLabelText("Name"), TYPED.name);
     await user.type(screen.getByLabelText("Email"), TYPED.email);
-    await user.selectOptions(screen.getByLabelText("Project type"), "web");
+    await pick(user, "Project type", "Web app");
     await user.type(screen.getByLabelText("Message"), TYPED.message);
 
     await user.click(screen.getByRole("button", { name: "Send details" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveClass("alert-danger");
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "bad");
     expect(alert.textContent).not.toMatch(/Failed to fetch|TypeError/);
     expect(
       within(alert).getByRole("link", { name: /email me/i }),

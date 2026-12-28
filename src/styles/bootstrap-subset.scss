@@ -3,16 +3,13 @@
 // src/app/App.jsx.
 //
 // What the markup needs (inventory: tests/frontend/bootstrap/**):
-//   react-bootstrap  Container, Row, Col (lg=*), Alert (dismissible, no
-//                    transition) + its CloseButton
-//   components       .table .caption-top, .form-label .form-control, .btn,
-//                    .alert-*, .btn-close, .display-4 .h3 .h5 .list-unstyled
-//   utilities        display, align-items, margin, padding, width, rounded,
-//                    text-align (base classes only: since FE-01 the header and
-//                    the hero lay themselves out in their CSS Modules, so no
-//                    breakpoint variant and no .fixed-top is left)
-// The header's brand link is styled locally (.brand, src/header/header.module.css):
-// no navbar partial.
+//   react-bootstrap  Container, Row, Col (lg=*)
+//   reboot           element defaults (the cengo design system ships no reset
+//                    for this site: src/styles/cengo is parts only)
+//   utilities        a few margin/padding/display values (base classes only)
+// Buttons, fields, alerts, tables, headings and badges come from the cengo
+// design system (c-* classes, src/styles/cengo/parts): no Bootstrap module for
+// them is compiled.
 //
 // Using a Bootstrap class that is not compiled here fails the tests in
 // tests/frontend/bootstrap/: add the module, utility or breakpoint below.
@@ -29,16 +26,9 @@
 // never sets data-bs-theme, so Bootstrap's [data-bs-theme=dark] blocks would
 // be dead CSS. Turning data-bs-theme on later means re-enabling this.
 $enable-dark-mode: false;
-// No .table-primary/-dark/... variants in the markup; .table stays as is, so
-// the DSG-01 --bs-table-* overrides in src/pages/about/about.module.css still apply.
-$table-variants: ();
-// Headings and .display-* are set in Marcellus, which has one weight (400):
-// Bootstrap's 500 and 300 would ask for weights the font does not have
-// (DSG-17, FE-19). .lead stays at the body weight too (Raleway 300 is not
-// shipped).
+// Headings are set in Marcellus, which has one weight (400): Bootstrap's 500
+// would ask for a weight the font does not have (DSG-17, FE-19).
 $headings-font-weight: 400;
-$display-font-weight: 400;
-$lead-font-weight: 400;
 
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/variables-dark";
@@ -46,70 +36,52 @@ $lead-font-weight: 400;
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/utilities";
 
-// Only the utility groups the markup uses.
+// Only the utility groups and values the markup uses (FE-20, size budget:
+// every unused value is a rule). A Bootstrap class whose value is not listed
+// here fails tests/frontend/bootstrap/ (class coverage): add it to its list.
 $utilities: map-get-multiple(
   $utilities,
   (
     "display",
     "align-items",
-    "margin",
-    "margin-x",
     "margin-y",
     "margin-top",
-    "margin-end",
     "margin-bottom",
-    "margin-start",
-    "padding",
-    "padding-x",
-    "padding-y",
-    "padding-top",
-    "padding-end",
-    "padding-bottom",
-    "padding-start",
-    "width",
-    "rounded",
-    "text-align"
+    "padding-y"
   )
 );
 
-// And only the values of those groups the markup uses (FE-20, size budget:
-// every unused value is a rule, and the
-// print copies of .d-* go too). A Bootstrap class whose value is not listed
-// here fails tests/frontend/bootstrap/ (class coverage): add it to its list.
+@function only-values($group, $values) {
+  @return map.merge(
+    map.get($utilities, $group),
+    (
+      "values": $values,
+    )
+  );
+}
+
 $utilities: map.merge(
   $utilities,
   (
     "display": map.merge(
-        map.get($utilities, "display"),
+        only-values("display", flex),
         (
           "print": false,
-          "values": inline-block block flex none,
         )
       ),
-    "align-items": map.merge(
-        map.get($utilities, "align-items"),
+    "align-items": only-values(
+        "align-items",
         (
-          "values": (
-            center: center,
-          ),
+          center: center,
         )
       ),
-    "width": map.merge(
-        map.get($utilities, "width"),
-        (
-          "values": (
-            100: 100%,
-          ),
-        )
+    "margin-y": only-values("margin-y", map-get-multiple($spacers, (4))),
+    "margin-top": only-values("margin-top", map-get-multiple($spacers, (3))),
+    "margin-bottom": only-values(
+        "margin-bottom",
+        map-get-multiple($spacers, (0, 4, 5))
       ),
-    "rounded": map.merge(
-        map.get($utilities, "rounded"),
-        (
-          "values": (
-            0: 0,
-          ),
-        )
-      ),
+    "padding-y": only-values("padding-y", map-get-multiple($spacers, (4))),
   )
 );
 
@@ -146,38 +118,29 @@ $column-breakpoints: map-get-multiple($grid-breakpoints, ("xs", "lg"));
 // inside the block say !global because a plain assignment in a nested block
 // would only shadow the global the Bootstrap mixins read.
 @layer vendor {
-  // 2. Layout and components ------------------------------------------------
+  // 2. Layout ---------------------------------------------------------------
 
+  // :root keeps only the body, link, border and font variables reboot reads:
+  // colours, buttons, forms, alerts, tables and type come from the cengo
+  // design system (src/styles/cengo/parts, imported by src/index.css), so
+  // Bootstrap's palette variables would be dead CSS.
+  $colors: () !global;
+  $grays: () !global;
+  $theme-colors: () !global;
+  $theme-colors-rgb: () !global;
+  $theme-colors-text: () !global;
+  $theme-colors-bg-subtle: () !global;
+  $theme-colors-border-subtle: () !global;
   @import "bootstrap/scss/root";
   @import "bootstrap/scss/reboot";
-  @import "bootstrap/scss/type";
   @import "bootstrap/scss/containers";
 
   $grid-breakpoints: $column-breakpoints !global;
+  $gutters: () !global;
   @import "bootstrap/scss/grid";
   $grid-breakpoints: $_all-grid-breakpoints !global;
 
-  @import "bootstrap/scss/tables";
-  @import "bootstrap/scss/forms/labels";
-  @import "bootstrap/scss/forms/form-control";
-
-  // _buttons and _alert loop over $theme-colors to emit one variant class per
-  // color. The markup uses the bare .btn (styled locally, src/components/actionbutton) and only
-  // the success and danger alerts (src/pages/contact), so the loops get just
-  // those; :root above already has every --bs-<color>-* variable.
-  $_all-theme-colors: $theme-colors;
-  $theme-colors: () !global;
-  @import "bootstrap/scss/buttons";
-  $theme-colors: map-get-multiple(
-    $_all-theme-colors,
-    ("success", "danger")
-  ) !global;
-  @import "bootstrap/scss/alert";
-  $theme-colors: $_all-theme-colors !global;
-
-  @import "bootstrap/scss/close";
-
-  // 3. Helpers and utilities -------------------------------------------------
+  // 3. Utilities -------------------------------------------------------------
 
   @import "bootstrap/scss/utilities/api";
 }

@@ -21,7 +21,10 @@ export function ServiceLinks({ service }) {
   const { proof, cta } = service;
   const proofLine = (
     <>
-      {proof.label} <span aria-hidden="true">→</span>
+      {proof.label}
+      <span className="c-go" aria-hidden="true">
+        →
+      </span>
     </>
   );
   return (
@@ -29,19 +32,19 @@ export function ServiceLinks({ service }) {
       <p className={styles.serviceProof}>
         <span className="visually-hidden">{t("services.proofLabel")} </span>
         {isExternal(proof.to) ? (
-          <ExternalLink href={proof.to} className={styles.textLink}>
+          <ExternalLink href={proof.to} className="c-link">
             {proofLine}
           </ExternalLink>
         ) : (
-          <Link to={lp(proof.to)} className={styles.textLink}>
+          <Link to={lp(proof.to)} className="c-link">
             {proofLine}
           </Link>
         )}
       </p>
-      <p className={styles.serviceCta}>
+      <p>
         <Link
           to={lp(cta.to)}
-          className={styles.ctaLink}
+          className="c-link"
           onClick={() =>
             track("cta_clicked", {
               cta_id: CTA.SERVICE_CONTACT,
@@ -49,7 +52,10 @@ export function ServiceLinks({ service }) {
             })
           }
         >
-          {cta.label} <span aria-hidden="true">→</span>
+          {cta.label}
+          <span className="c-go" aria-hidden="true">
+            →
+          </span>
         </Link>
       </p>
     </>

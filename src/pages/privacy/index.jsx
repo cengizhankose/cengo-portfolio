@@ -43,7 +43,7 @@ function Section({ id, title, children }) {
   return (
     <Row className={styles.section}>
       <Col lg="5">
-        <h2 className="h3 py-4" id={id}>
+        <h2 className="c-title py-4" id={id}>
           {title}
         </h2>
       </Col>
@@ -57,7 +57,7 @@ const endSentence = (label) => `${label}.`;
 // A list of { id, label, text } entries: the label in bold, the text after it.
 function LabelledList({ items }) {
   return (
-    <ul className={`${styles.labelled} list-unstyled`}>
+    <ul className={styles.labelled}>
       {items.map(({ id, label, text }) => (
         <li key={id}>
           <strong>{endSentence(label)}</strong> {text}
@@ -84,12 +84,12 @@ export const Privacy = () => {
   const optInHref = `${lp("/")}?analytics=on`;
 
   return (
-    <Container className={styles.page}>
+    <Container>
       <Row className="mb-5 mt-3">
         <Col lg="8">
-          <h1 className="display-4 mb-4">{t("privacy.title")}</h1>
-          <hr className="section-rule my-4 ms-0 text-start" />
-          <p className={styles.lead}>{privacy.intro}</p>
+          <h1 className="c-hero mb-4">{t("privacy.title")}</h1>
+          <hr className="section-rule my-4" />
+          <p className={`c-lead ${styles.lead}`}>{privacy.intro}</p>
           <p className={styles.updated}>
             <time dateTime={LAST_UPDATED}>
               {t("privacy.updated", { date: formatDate(LAST_UPDATED, locale) })}
@@ -113,11 +113,11 @@ export const Privacy = () => {
       </Section>
 
       <Section id="privacy-recipients" title={t("privacy.section.recipients")}>
-        <ul className={`${styles.processors} list-unstyled`}>
+        <ul className={styles.processors}>
           {privacy.privacyProcessors.map(
             ({ id, name, purpose, data, location }) => (
               <li key={id} data-processor={id}>
-                <h3 className="h5">{name}</h3>
+                <h3 className="c-heading">{name}</h3>
                 <dl className={styles.facts}>
                   <dt>{t("privacy.processor.purpose")}</dt>
                   <dd>{purpose}</dd>

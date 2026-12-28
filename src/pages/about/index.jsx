@@ -51,17 +51,16 @@ export const About = () => {
   }, [hash]);
 
   return (
-    // `styles.page` scopes the DSG-01 table rule in ./about.module.css.
-    <Container className={styles.page}>
+    <Container>
       <Row className="mb-5 mt-3">
         <Col lg="8">
-          <h1 className="display-4 mb-4">{t("about.title")}</h1>
-          <hr className="section-rule my-4 ms-0 text-start" />
+          <h1 className="c-hero mb-4">{t("about.title")}</h1>
+          <hr className="section-rule my-4" />
         </Col>
       </Row>
       <Row className="section-gap">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.intro")}</h2>
+          <h2 className="c-title py-4">{t("about.intro")}</h2>
         </Col>
         <Col lg="7" className="d-flex align-items-center">
           <div>
@@ -74,7 +73,7 @@ export const About = () => {
       </Row>
       <Row className="section-gap">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.proof")}</h2>
+          <h2 className="c-title py-4">{t("about.proof")}</h2>
         </Col>
         <Col lg="7">
           <ProofStrip />
@@ -82,14 +81,14 @@ export const About = () => {
       </Row>
       <Row className={`section-gap ${styles.anchor}`} id="timeline">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.timeline")}</h2>
+          <h2 className="c-title py-4">{t("about.timeline")}</h2>
         </Col>
         <Col lg="7">
           {/* One body per role: the row with title, employer and dates, then
               the row with the outcome (MKT-15, SEO-18). The DSG-01 rule keeps
               the cells on the theme colours. The caption names the table for
               assistive technology; the h2 beside it is the visible title. */}
-          <table className={`table caption-top ${styles.timeline}`}>
+          <table className={styles.timeline}>
             <caption className="visually-hidden">{t("about.timeline")}</caption>
             {timeline.map((data) => (
               <tbody key={data.id}>
@@ -108,10 +107,10 @@ export const About = () => {
               </tbody>
             ))}
           </table>
-          <h3 className={`h5 ${styles.venturesTitle}`}>
+          <h3 className={`c-heading ${styles.venturesTitle}`}>
             {t("about.ventures")}
           </h3>
-          <ul className={`${styles.ventures} list-unstyled`}>
+          <ul className={styles.ventures}>
             {about.ventures.map((venture) => (
               <li key={venture.id}>
                 <p className="about-venture__head">
@@ -129,21 +128,21 @@ export const About = () => {
       </Row>
       <Row className="section-gap">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.skills")}</h2>
+          <h2 className="c-title py-4">{t("about.skills")}</h2>
         </Col>
         <Col lg="7">
-          <ul className="skill-groups list-unstyled mb-0">
+          <ul className="skill-groups mb-0">
             {skills.map((group) => (
               <li key={group.id} className={styles.skillGroup}>
                 <p className={styles.skillGroupName} id={`${ids}-${group.id}`}>
                   {group.name}
                 </p>
                 <ul
-                  className={`${styles.skillGroupItems} list-unstyled`}
+                  className={styles.skillGroupItems}
                   aria-labelledby={`${ids}-${group.id}`}
                 >
                   {group.items.map((item) => (
-                    <li key={item} className={styles.skillChip}>
+                    <li key={item} className="c-badge">
                       {item}
                     </li>
                   ))}
@@ -155,12 +154,14 @@ export const About = () => {
       </Row>
       <Row className="section-gap">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.services")}</h2>
+          <h2 className="c-title py-4">{t("about.services")}</h2>
         </Col>
         <Col lg="7">
           {services.map((service) => (
             <div className="service_ py-4" key={service.id}>
-              <h3 className={`h5 ${styles.serviceTitle}`}>{service.title}</h3>
+              <h3 className={`c-heading ${styles.serviceTitle}`}>
+                {service.title}
+              </h3>
               <p className="service_desc">{service.outcome}</p>
               <ServiceLinks service={service} />
             </div>
@@ -169,10 +170,10 @@ export const About = () => {
       </Row>
       <Row className={`section-gap ${styles.anchor}`} id="awards">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.awards")}</h2>
+          <h2 className="c-title py-4">{t("about.awards")}</h2>
         </Col>
         <Col lg="7">
-          <ol className={`${styles.awardsArchive} list-unstyled mb-0`}>
+          <ol className={`${styles.awardsArchive} mb-0`}>
             {awards
               .filter((award) => !award.hidden)
               .map((award) => (
@@ -183,7 +184,7 @@ export const About = () => {
           </ol>
           {/* The same podiums with their photos and stories (W13). */}
           <p className="mt-3 mb-0">
-            <Link to={`${lp("/portfolio")}#awards`}>
+            <Link className="c-link" to={`${lp("/portfolio")}#awards`}>
               {t("about.awardsPhotos")} <span aria-hidden="true">→</span>
             </Link>
           </p>
@@ -192,7 +193,7 @@ export const About = () => {
       {INTRO_REEL.published && (
         <Row className={`section-gap ${styles.anchor}`} id="reel">
           <Col lg="5">
-            <h2 className="h3 py-4">{t("portfolio.reel.title")}</h2>
+            <h2 className="c-title py-4">{t("portfolio.reel.title")}</h2>
           </Col>
           <Col lg="7">
             {/* 15 seconds, no autoplay (reduced motion, data use): the file
@@ -224,10 +225,10 @@ export const About = () => {
       )}
       <Row className={`section-gap ${styles.anchor}`} id="talks">
         <Col lg="5">
-          <h2 className="h3 py-4">{t("about.talks")}</h2>
+          <h2 className="c-title py-4">{t("about.talks")}</h2>
         </Col>
         <Col lg="7">
-          <ul className={`${styles.talks} list-unstyled mb-0`}>
+          <ul className={`${styles.talks} mb-0`}>
             {about.talks.map((talk) => (
               <li key={talk.id}>
                 <DotLine parts={[talk.event, talk.year]} href={talk.url} />
@@ -237,13 +238,13 @@ export const About = () => {
         </Col>
       </Row>
       <section className={styles.cta} aria-labelledby={`${ids}-cta`}>
-        <h2 className="h3" id={`${ids}-cta`}>
+        <h2 className="c-title" id={`${ids}-cta`}>
           {t("about.cta.title")}
         </h2>
         <p>{t("about.cta.text")}</p>
         <Link
           to={lp("/contact")}
-          className={styles.ctaButton}
+          className={`c-btn c-btn--primary c-btn--lg ${styles.ctaButton}`}
           onClick={() => track("cta_clicked", { cta_id: CTA.ABOUT_CONTACT })}
         >
           {t("about.cta.button")}

@@ -1,25 +1,28 @@
-/* Portfolio (FE-04, DSG-08, MKT-01, MKT-18, W13). Colours come from the theme
-   tokens (--text-color, --text-muted, --border-color), so both themes read the
-   same; --text-muted is the AA-checked secondary text colour. Links keep the
-   base underline (base.css). Lean on purpose: this sheet ships in the entry
-   CSS (PERF-09 budget, tests/frontend/bootstrap/subset.test.js). */
+/* Portfolio (FE-04, DSG-08, MKT-01, MKT-18, W13): layout only. Titles, the
+   lead, badges and tags, repo cards and links are the cengo design system's
+   (.c-title, .c-lead, .c-badge, .c-card, .c-link). Lean on purpose: this
+   sheet ships in the entry CSS (PERF-09 budget,
+   tests/frontend/bootstrap/subset.test.js). */
 .lead,
 .sectionText {
   max-width: 40rem;
   margin: 0;
+}
+
+.sectionText {
+  margin-bottom: var(--space-5);
   color: var(--text-muted);
-  font-size: var(--fs-md);
-  line-height: 1.5;
 }
 
 .emptyLinks li + li {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
 }
 
 /* Cases: one per row. From 992px the project's screenshot (7 parts) sits
    beside the text (5 parts), on alternating sides, and stays in view while
    the text scrolls past it. */
 .cases {
+  list-style: none;
   display: grid;
   gap: calc(var(--space-6) + 4vw);
   padding: 0;
@@ -59,7 +62,7 @@
   overflow: hidden;
   aspect-ratio: 16 / 10;
   border: 1px solid var(--border-color);
-  background: var(--border-color);
+  background: var(--c-raise-2);
 }
 
 .cardMedia img,
@@ -77,25 +80,16 @@
   font-synthesis: none;
 }
 
-/* Badge above the title (DSG-08): monochrome, no fill. One line where it
-   fits; in a narrow column it wraps inside a softly rounded box. */
+/* The award badge above the title wraps in a narrow column. */
 .cardAward {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
+  font-weight: 700;
   margin: 0 0 var(--space-3);
-  padding: 0.125rem 0.625rem;
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  color: var(--text-color);
-  font: 700 var(--fs-sm) / 1.5 var(--font-body);
+  white-space: normal;
 }
 
 .cardTitle,
 .sectionTitle {
   margin: 0 0 var(--space-3);
-  font-size: var(--fs-xl);
-  line-height: 1.2;
 }
 
 .cardSummary {
@@ -124,36 +118,23 @@
 .cardTags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  padding: 0;
 }
 
-.cardTags li {
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--border-color);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-
-.cardLinks {
+.cardLinks,
+.awardLinks {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
   margin: 0;
-  padding: 0;
 }
 
 /* Hackathon podiums (W13): below 768px a thumbnail beside its text, from
    768px three tiles a row with the picture on top. A podium without a photo
    shows its place as a numeral in the same square. */
-.sectionText {
-  margin-bottom: var(--space-5);
-  font-size: var(--fs-base);
-}
-
 .awardGrid {
+  list-style: none;
   display: grid;
   gap: var(--space-5);
   padding: 0;
@@ -207,8 +188,6 @@
 /* The evidence links of a podium, one per line. */
 .awardLinks {
   display: grid;
-  gap: var(--space-1);
-  margin: 0;
 }
 
 @media (min-width: 768px) {
@@ -226,29 +205,20 @@
   }
 }
 
-/* Selected GitHub repos (MKT-18). */
+/* Selected GitHub repos (MKT-18): one system card each. */
 .repoList {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-3);
   max-width: 40rem;
-  margin: 0 0 1.5rem;
-  padding: 0;
-}
-
-.repoName {
-  font-family: var(--font-display);
-  font-synthesis: none;
-  font-size: var(--fs-md);
+  margin: 0 0 var(--space-4);
 }
 
 .repoWhat,
 .repoLearned {
-  margin: 0.25rem 0 0;
   line-height: 1.5;
 }
 
 .repoLearnedLabel {
-  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -267,12 +237,9 @@
 }
 
 .cta p {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-display);
-  font-synthesis: none;
-  font-size: var(--fs-md);
+  margin: 0 0 var(--space-2);
 }
 
-a.ctaLink {
+.ctaLink {
   font-weight: 700;
 }

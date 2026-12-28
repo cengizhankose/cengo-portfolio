@@ -1,12 +1,13 @@
 // Rendered pages only carry Bootstrap classes the subset compiles (PERF-09,
-// FE-21). react-bootstrap builds class names at runtime (col-lg-8, alert-danger,
-// alert-dismissible, btn-close), which the source scan in subset.test.js
-// cannot see, so every page, the blog post and both contact alerts are
-// rendered and their DOM classes are checked against the compiled CSS (or a
-// local rule).
+// FE-21). react-bootstrap builds class names at runtime (col-lg-8), which the
+// source scan in subset.test.js cannot see, so every page, the blog post and
+// both contact alerts are rendered and their DOM classes are checked against
+// the compiled CSS (or a local rule). The contact alerts are the design
+// system's .c-alert now, so they must carry no Bootstrap alert class at all.
 // EmailJS and the posts API are stubbed: nothing leaves the test.
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { pick } from "../select/pick.js";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,7 +88,7 @@ function collect(where) {
 async function fillAndSend(user) {
   await user.type(screen.getByLabelText("Name"), "Jane Doe");
   await user.type(screen.getByLabelText("Email"), "jane@example.com");
-  await user.selectOptions(screen.getByLabelText("Project type"), "web");
+  await pick(user, "Project type", "Web app");
   await user.type(screen.getByLabelText("Message"), "Hi");
   await user.click(screen.getByRole("button", { name: "Send details" }));
   return screen.findByRole("alert");
@@ -117,7 +118,10 @@ describe("rendered Bootstrap classes (FE-21)", () => {
         <ContactUs />
       </MemoryRouter>,
     );
-    expect(await fillAndSend(user)).toHaveClass("alert-success");
+    const success = await fillAndSend(user);
+    expect(success).toHaveClass("c-alert");
+    expect(success).toHaveAttribute("data-tone", "ok");
+    expect(success.className).not.toMatch(/(^|\s)alert/);
     expect(collect("/contact success alert")).toEqual([]);
     cleanup();
 
@@ -128,12 +132,16 @@ describe("rendered Bootstrap classes (FE-21)", () => {
       </MemoryRouter>,
     );
     const alert = await fillAndSend(user);
-    expect(alert).toHaveClass("alert-danger", "alert-dismissible");
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "bad");
+    expect(alert.className).not.toMatch(/(^|\s)alert/);
     expect(collect("/contact error alert")).toEqual([]);
 
-    // FE-21 criterion 4: the close button (.btn-close) closes the alert.
+    // FE-21 criterion 4: the close button (the system's .c-icon) closes the
+    // alert.
     const close = screen.getByRole("button", { name: "Close alert" });
-    expect(close).toHaveClass("btn-close");
+    expect(close).toHaveClass("c-icon");
+    expect(close).not.toHaveClass("btn-close");
     await user.click(close);
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -143,14 +151,12 @@ describe("rendered Bootstrap classes (FE-21)", () => {
       expect.arrayContaining([
         "container",
         "row",
+        "col-lg-5",
+        "col-lg-7",
         "col-lg-8",
-        "alert",
-        "alert-success",
-        "alert-danger",
-        "alert-dismissible",
-        "btn-close",
-        "table",
-        "form-control",
+        "col-lg-12",
+        "d-flex",
+        "align-items-center",
       ]),
     );
   });

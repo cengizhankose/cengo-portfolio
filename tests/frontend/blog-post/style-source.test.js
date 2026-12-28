@@ -8,6 +8,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BASE_CSS } from "../css-arch/global-css.js";
+import { declared, read, rules, systemRule } from "../css/support.js";
 
 const css = readFileSync(
   join(process.cwd(), "src/pages/blog/style.css"),
@@ -26,12 +28,41 @@ describe("blog stylesheet", () => {
   });
 
   it("the skeleton animates opacity only and is still for prefers-reduced-motion", () => {
-    const keyframes = css.slice(css.indexOf("@keyframes blog-skeleton-pulse"));
-    const body = keyframes.slice(0, keyframes.indexOf("@media"));
-    expect(body).toMatch(/opacity/);
-    expect(body).not.toMatch(/transform|width|height|margin|top|left/);
-    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion"));
-    expect(reduced).toMatch(/\.blog-skeleton__bar\s*{\s*animation:\s*none;/);
+    // The bars are the design system's .c-skeleton; the blog's own rules
+    // only size them and add no motion of their own.
+    expect(read("src/pages/blog/Skeleton.jsx")).toContain(
+      "className={`c-skeleton blog-skeleton__bar ${className}`}",
+    );
+    for (const rule of rules(css)) {
+      if (!rule.selector.includes("blog-skeleton")) continue;
+      for (const prop of ["animation", "transition", "transform"]) {
+        expect(rule.props, rule.selector).not.toHaveProperty(prop);
+      }
+    }
+    const skeleton = systemRule("feedback", ".c-skeleton");
+    const name = skeleton.animation.split(" ")[0];
+    expect(name).toBe("c-pulse");
+    const keyframes = read("src/styles/cengo/parts/feedback.css").match(
+      new RegExp(`@keyframes ${name}\\s*\\{((?:[^{}]*\\{[^}]*\\})*)\\s*\\}`),
+    );
+    expect(keyframes, `@keyframes ${name}`).not.toBeNull();
+    const props = [...keyframes[1].matchAll(/([\w-]+)\s*:/g)].map(
+      (match) => match[1],
+    );
+    expect(props.length).toBeGreaterThan(0);
+    expect(new Set(props)).toEqual(new Set(["opacity"]));
+    // Reduced motion: base.css stops every animation after one 0.01ms run.
+    // Its !important declarations sit in the earlier `base` layer, and an
+    // important declaration in an earlier layer beats the system's normal
+    // one in `cengo` (src/styles/layers.css).
+    const reduced = declared(BASE_CSS, "*", [
+      "@media (prefers-reduced-motion: reduce)",
+    ]);
+    expect(reduced["animation-duration"]).toBe("0.01ms !important");
+    expect(reduced["animation-iteration-count"]).toBe("1 !important");
+    expect(read("src/styles/layers.css")).toContain(
+      "@layer vendor, tokens, base, cengo;",
+    );
   });
 
   it("covers keep the 1200x630 ratio", () => {

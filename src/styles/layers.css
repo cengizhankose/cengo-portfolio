@@ -2,11 +2,15 @@
    everything else (src/app/App.jsx), so the order is fixed here and never
    depends on which stylesheet the bundler happens to emit first.
 
-   vendor   the Bootstrap subset (src/styles/bootstrap-subset.scss)
-   tokens   src/styles/tokens.css: custom properties
+   vendor   the Bootstrap subset (src/styles/bootstrap-subset.scss): reboot,
+            grid, a few utilities
+   tokens   src/styles/tokens.css: the site's token names, aliases of the
+            design system's --c-* values
    base     src/styles/base.css: element defaults, the few global classes
+   cengo    the cengo design system (src/styles/cengo/parts, vendored, never
+            edited): its own sub-layers cengo.tokens, cengo.base,
+            cengo.components
    (no layer)  component and page styles (the CSS Modules next to the
-            components): styles outside a layer beat every layer, so a local
-            rule overrides Bootstrap at any specificity and never needs
-            an important flag. */
-@layer vendor, tokens, base;
+            components): layout only; styles outside a layer beat every
+            layer, so a local rule never needs an important flag. */
+@layer vendor, tokens, base, cengo;
