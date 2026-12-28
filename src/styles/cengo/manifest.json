@@ -1,12 +1,12 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "files": {
-    "parts/button.css": "f0181204d180a6eec1e14a15641f72adc1e4a91e6e71337b6ba2d070efe00d4e",
-    "parts/display.css": "dc37bd41263693bd78d95da4fd5cf1054892dc929d5e39385136ec2588084956",
-    "parts/feedback.css": "d7dfeacf6ff65deb4caa338c3c95c64e4156982a8ae703876e4867a23801a6c6",
-    "parts/form.css": "a24e39fc1cea871fde80cbe4a3808e6f59d1964493050bd6a344cde3cecc6458",
-    "parts/nav.css": "45968da484e3efbb9458633970376367c3754788d870b348ef29ff8f1282f8e6",
-    "parts/text.css": "11b454f106121c2984d28e799344d3a1e34dad454a10f4ce651f89427e1cffc4",
-    "parts/tokens.css": "ebe167c36d3a16798d7cbf9b687ee746d11925edca34edc46747049b07ce744c"
+    "parts/button.css": "8b639443d9142200420f6a1feb5ac59fd2c44acb364a37dfd182e7c4a9b5185c",
+    "parts/display.css": "05c5e266e70cca6212a380598a6e1730c3bd9413509c0aee3a1550b3e6222b7f",
+    "parts/feedback.css": "76c4f226d650c420764621a12db0be567dc500ff33302058e2f8fd00bcd23bf5",
+    "parts/form.css": "ace4c142a21c636bc023f23db06efa77e22960c561793180422fe0ec86f2b7ff",
+    "parts/nav.css": "76508730d557c951ea0fafa564308400e5fbc46d4c168271dc3fc40c738a51ad",
+    "parts/text.css": "26f5b2ed17ab264595446489d22fc29a5a27ddd14ddedb528a8bd392221e9f13",
+    "parts/tokens.css": "3bccfe02e9b7d5cf7a63d47c63cc8e901f1b777fa226714376e629d94ec045e3"
   }
 }

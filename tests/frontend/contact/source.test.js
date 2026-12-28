@@ -85,7 +85,7 @@ describe("contact form styles (DSG-04, DSG-13)", () => {
       SYSTEM.light["--c-muted"],
     );
     const rest = field(".c-input").background;
-    const focused = field(".c-input:focus-visible").background;
+    const focused = field(".c-input:focus-visible")["background-color"];
     for (const theme of THEMES) {
       for (const bg of [rest, focused]) {
         expect(
@@ -101,13 +101,20 @@ describe("contact form styles (DSG-04, DSG-13)", () => {
     const focus = field(".c-input:focus-visible");
     expect(input.color).toBe("var(--c-text)");
     expect(focus["border-color"]).toBe("var(--c-text)");
-    expect(focus.background).toBe("var(--c-raise)");
+    expect(focus["background-color"]).toBe("var(--c-raise)");
+    // The shorthand would drop the select's arrow (a background-image).
+    for (const state of [":focus-visible", ":disabled"]) {
+      expect(field(`.c-input${state}`)).not.toHaveProperty("background");
+    }
     for (const rule of [input, focus]) {
       expect(rule).not.toHaveProperty("box-shadow");
     }
     for (const theme of THEMES) {
       expect(
-        contrast(resolve(input.color, theme), resolve(focus.background, theme)),
+        contrast(
+          resolve(input.color, theme),
+          resolve(focus["background-color"], theme),
+        ),
         theme,
       ).toBeGreaterThanOrEqual(4.5);
     }

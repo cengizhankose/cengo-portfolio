@@ -298,7 +298,7 @@ describe("styles (DSG-19 step 7, criteria 3-4; checked on the CSS source)", () =
 
   it("shows a 2px solid focus ring in the text colour", () => {
     expect(tab(".c-tab:focus-visible")).toEqual({
-      outline: "2px solid var(--c-text)",
+      outline: "2px solid currentColor",
       "outline-offset": "-4px",
     });
   });

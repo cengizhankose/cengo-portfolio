@@ -116,13 +116,27 @@ describe("current page (DSG-18 criterion 4)", () => {
       'variant === "text" ? "c-link c-link--quiet"',
     );
     for (const [part, selector] of [
-      ["nav", ".c-tab:focus-visible"],
       ["nav", ".c-nav a:focus-visible"],
       ["text", ".c-link:focus-visible"],
     ]) {
       expect(systemRule(part, selector), selector).toMatchObject({
         outline: "2px solid var(--c-text)",
       });
+    }
+    // The tab's ring is drawn inside the tab in its text colour, so it has
+    // to stand out from the tab's own fill, also while the menu is open.
+    const tab = systemRule("nav", ".c-tab");
+    const open = systemRule("nav", '.c-tab[aria-expanded="true"]');
+    expect(systemRule("nav", ".c-tab:focus-visible").outline).toBe(
+      "2px solid currentColor",
+    );
+    for (const [name, theme] of Object.entries(THEMES)) {
+      for (const { color, background } of [tab, { ...tab, ...open }]) {
+        expect(
+          contrast(resolve(theme, color), resolve(theme, background)),
+          `${name}: ${color} on ${background}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
     }
     // Nothing in the header sheet takes the ring away again.
     expect(HEADER).not.toMatch(/outline:\s*(none|0)/);

@@ -45,9 +45,10 @@ describe("header focus styles (DSG-02, DSG-03, FE-02)", () => {
 
   it("draws a 2px solid focus-visible ring on header controls", () => {
     expect(header.match(/className=\{`c-tab /g)).toHaveLength(3);
-    // Inset: an outward outline would slide under the page frame.
+    // Inset: an outward outline would slide under the page frame. In the
+    // tab's text colour: the open menu button is filled with --c-text.
     expect(systemRule("nav", ".c-tab:focus-visible")).toEqual({
-      outline: "2px solid var(--c-text)",
+      outline: "2px solid currentColor",
       "outline-offset": "-4px",
     });
   });

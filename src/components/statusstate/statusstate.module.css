@@ -37,6 +37,10 @@
   margin-top: var(--space-2);
 }
 
+.stateActions button {
+  min-height: var(--tap-touch);
+}
+
 .stateLinks {
   display: flex;
   flex-wrap: wrap;

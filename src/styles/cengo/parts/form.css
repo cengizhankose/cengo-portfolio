@@ -1,4 +1,4 @@
-/* cengo-design-system 1.3.0 · form · elle değiştirme, kaynağı güncelle */
+/* cengo-design-system 1.3.1 · form · elle değiştirme, kaynağı güncelle */
 @layer cengo.tokens, cengo.base, cengo.components;
 @layer cengo.components {
   .c-field { display: grid; gap: 6px; min-width: 0; }
@@ -21,10 +21,11 @@
   }
   .c-input::placeholder { color: var(--c-muted); opacity: 1; }
   .c-input:hover { border-color: var(--c-text); }
-  .c-input:focus-visible { outline: 2px solid var(--c-text); outline-offset: -1px; border-color: var(--c-text); background: var(--c-raise); }
+  /* background-color: kısa yazım seçim kutusunun okunu siler. */
+  .c-input:focus-visible { outline: 2px solid var(--c-text); outline-offset: -1px; border-color: var(--c-text); background-color: var(--c-raise); }
   .c-input[aria-invalid="true"] { border-color: var(--c-bad); }
   .c-input[aria-invalid="true"]:focus-visible { outline-color: var(--c-bad); }
-  .c-input:disabled { border-color: var(--c-line); background: var(--c-raise); color: var(--c-muted); cursor: not-allowed; }
+  .c-input:disabled { border-color: var(--c-line); background-color: var(--c-raise); color: var(--c-muted); cursor: not-allowed; }
   .c-input[readonly] { border-color: transparent; border-bottom-color: var(--c-line); background: transparent; }
   textarea.c-input { height: auto; min-height: 104px; padding: 10px 12px; resize: vertical; }
   select.c-input {
