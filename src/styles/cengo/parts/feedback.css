@@ -1,4 +1,4 @@
-/* cengo-design-system 1.5.0 · feedback · elle değiştirme, kaynağı güncelle */
+/* cengo-design-system 1.6.1 · feedback · elle değiştirme, kaynağı güncelle */
 @layer cengo.tokens, cengo.base, cengo.components;
 @layer cengo.components {
   .c-alert { --_t: var(--c-text); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--c-line); border-left: 3px solid var(--_t); font-size: var(--c-fs-sm); line-height: 1.5; }
@@ -13,7 +13,8 @@
   /* Gönderim sonucunda odak uyarıya taşınır. */
   .c-alert:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
 
-  .c-toasts { position: fixed; inset: auto 16px 16px auto; z-index: 2000; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
+  /* overflow: popover'ın varsayılanı auto. Giriş hareketi taşınca kaydırma çubuğu çıkar, bütün bildirimler daralıp açılırdı. */
+  .c-toasts { position: fixed; inset: auto 16px 16px auto; z-index: 2000; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; overflow: visible; background: none; pointer-events: none; }
   .c-toast { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; min-height: 52px; box-sizing: border-box; background: var(--c-text); color: var(--c-bg); font: 500 var(--c-fs-sm)/1.4 var(--c-font); pointer-events: auto; animation: c-up var(--c-slow) var(--c-ease); }
   .c-toast > span { flex: 1; min-width: 0; }
   .c-toast > button:last-child { margin-right: 0; }
