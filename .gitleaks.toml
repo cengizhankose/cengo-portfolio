@@ -1,0 +1,7 @@
+# Secret scan (.github/workflows/security.yml): the default rules, minus one generated file.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "SHA-256 sums of the vendored design system: the file name tokens.css next to a hash reads as a token"
+paths = ['''^src/styles/cengo/manifest\.json$''']
