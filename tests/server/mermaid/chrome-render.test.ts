@@ -158,6 +158,14 @@ describe.skipIf(!chrome)("the browser is isolated", () => {
       });
       const page = await openChromePage(`http://127.0.0.1:${server.port}/`);
       try {
+        // The tab opens on about:blank, where every fetch is blocked: ask
+        // the browser until the page itself is there.
+        const deadline = Date.now() + 30_000;
+        let title = "";
+        while (title !== "ok" && Date.now() < deadline) {
+          title = await page.evaluate<string>("document.title").catch(() => "");
+        }
+        expect(title).toBe("ok");
         expect(
           await page.evaluate<string>(
             `fetch("http://127.0.0.1:${server.port}/").then(() => "reached", () => "blocked")`,
