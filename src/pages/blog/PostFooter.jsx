@@ -35,11 +35,13 @@ export default function PostFooter({ lang }) {
       <p className="ai-disclosure">{t("post.aiDisclosure")}</p>
       <p className="post-footer__follow">
         {t("post.footer.follow")}{" "}
-        <a href={localePath(lang, FEED_PATH)}>{t("post.footer.rss")}</a>
+        <a className="c-link" href={localePath(lang, FEED_PATH)}>
+          {t("post.footer.rss")}
+        </a>
         {follow && (
           <>
             <span aria-hidden="true"> · </span>
-            <ExternalLink href={follow.url} me locale={lang}>
+            <ExternalLink className="c-link" href={follow.url} me locale={lang}>
               {t("post.footer.linkedin")}
             </ExternalLink>
           </>
@@ -47,6 +49,7 @@ export default function PostFooter({ lang }) {
       </p>
       <p className="post-footer__cta">
         <Link
+          className="c-link"
           to={localePath(staticLocale(lang), "/contact")}
           onClick={() => track("cta_clicked", { cta_id: CTA.BLOG_END_CONTACT })}
         >

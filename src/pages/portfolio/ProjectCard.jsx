@@ -69,11 +69,11 @@ export default function ProjectCard({
           {String(position).padStart(2, "0")}
         </p>
         {text.awardLabel && (
-          <p className={styles.cardAward}>
+          <p className={`c-badge ${styles.cardAward}`}>
             <FaTrophy aria-hidden="true" focusable="false" /> {text.awardLabel}
           </p>
         )}
-        <h2 className={styles.cardTitle} id={titleId}>
+        <h2 className={`c-title ${styles.cardTitle}`} id={titleId}>
           {text.title}
         </h2>
         {text.summary && <p className={styles.cardSummary}>{text.summary}</p>}
@@ -85,18 +85,18 @@ export default function ProjectCard({
             </div>
           ))}
         </dl>
-        <ul
-          className={`${styles.cardTags} list-unstyled`}
-          aria-label={t("portfolio.stack")}
-        >
+        <ul className={styles.cardTags} aria-label={t("portfolio.stack")}>
           {project.stack.slice(0, MAX_TAGS).map((tag) => (
-            <li key={tag}>{tag}</li>
+            <li key={tag} className="c-badge">
+              {tag}
+            </li>
           ))}
         </ul>
-        <ul className={`${styles.cardLinks} list-unstyled`}>
+        <ul className={styles.cardLinks}>
           {project.links.map((link) => (
             <li key={link.type}>
               <ExternalLink
+                className="c-link"
                 href={link.href}
                 hrefLang={link.hreflang}
                 {...projectLinkProps(project.id, link.type, position)}

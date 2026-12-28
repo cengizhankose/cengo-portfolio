@@ -1,18 +1,10 @@
-/* Bootstrap 5.3 paints table cells with --bs-body-bg (white); bind the table
-   variables to the theme instead so the timeline reads in both themes (DSG-01). */
-.page :global(.table) {
-  --bs-table-bg: transparent;
-  --bs-table-color: var(--text-color);
-  --bs-table-border-color: color-mix(
-    in srgb,
-    var(--text-color) 20%,
-    transparent
-  );
-}
+/* About page: layout only. Titles, chips, links and the call to action are
+   the cengo design system's (.c-title, .c-heading, .c-badge, .c-link,
+   .c-btn). */
 
 /* Lead line above the story (MKT-15): the claim the three paragraphs back up. */
 .lead {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-4);
   font-family: var(--font-display);
   font-synthesis: none;
   font-size: var(--fs-md);
@@ -20,38 +12,55 @@
 }
 
 /* Work timeline (MKT-15, SEO-18): one <tbody> per role, the outcome in a row
-   of its own under the title, employer and dates. Bootstrap draws a border
-   under every cell: the role row drops its bottom border so both rows read as
-   one entry. The cell colours stay on the theme through the DSG-01 variables
-   above. */
-.page .timeline .role > * {
-  border-bottom-width: 0;
-  padding-bottom: 0.25rem;
+   of its own under the title, employer and dates, the two read as one entry
+   between hairlines (DSG-01: theme colours only, no cell fill). The design
+   system's table (.c-table) lives in data.css, which the site does not load
+   (CSS budget), so the table is laid out here. */
+.timeline {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
 }
 
-.page .timeline .role {
+.timeline :is(th, td) {
+  padding: var(--space-2);
+  text-align: start;
+  vertical-align: top;
+}
+
+.timeline .role > * {
+  padding-bottom: var(--space-1);
+}
+
+.timeline .role {
   font-weight: 700;
 }
 
-.page .timeline .date {
+.timeline .date {
   text-align: end;
   white-space: nowrap;
 }
 
-.page .timeline .outcome > td {
+.timeline .outcome > td {
   padding-top: 0;
-  padding-bottom: 1rem;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-color);
   color: var(--text-muted);
 }
 
+/* Smallest phones: the date wraps, or the table is wider than the page. */
+@media (max-width: 360px) {
+  .timeline .date {
+    white-space: normal;
+  }
+}
+
 .venturesTitle {
-  margin: 2.5rem 0 1rem;
-  padding: 8px 0;
-  border-bottom: solid 2px var(--text-color);
+  margin: 2.5rem 0 var(--space-3);
 }
 
 .ventures > li + li {
-  margin-top: 1rem;
+  margin-top: var(--space-3);
 }
 
 .ventures p {
@@ -63,17 +72,17 @@
 }
 
 .ventureText {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
   color: var(--text-muted);
 }
 
 /* Skills (MKT-05 step 4): five groups, each a list of technology chips. */
 .skillGroup + .skillGroup {
-  margin-top: 1.5rem;
+  margin-top: var(--space-4);
 }
 
 .skillGroupName {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -81,43 +90,18 @@
 .skillGroupItems {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0;
-}
-
-.skillChip {
-  padding: 8px 10px;
-  border: 1px solid var(--text-color);
-  font-size: var(--fs-base);
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 /* Hackathon archive and talks: one line per entry, each line one link. */
 .awardsArchive,
 .talks {
+  list-style: none;
   display: grid;
   gap: 0.75rem;
   padding: 0;
   line-height: 1.45;
-}
-
-.awardsArchive a,
-.talks a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.awardsArchive a:hover,
-.talks a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.awardsArchive a:focus-visible,
-.talks a:focus-visible {
-  outline: 2px solid currentcolor;
-  outline-offset: 3px;
 }
 
 /* In-page targets (#awards, #talks) stop below the fixed top bar. */
@@ -131,33 +115,11 @@
 }
 
 .ctaButton {
-  display: inline-block;
-  min-height: 44px;
-  padding: 0.6rem 1.5rem;
-  border: 2px solid var(--text-color);
-  color: var(--text-color);
-  font-weight: 700;
-  text-decoration: none;
-  transition-property: background-color, color;
-  transition-duration: 0.3s;
-  transition-timing-function: cubic-bezier(0.55, 0, 0.1, 1);
-}
-
-.ctaButton:hover,
-.ctaButton:focus-visible {
-  background-color: var(--text-color);
-  color: var(--surface-color);
-  text-decoration: none;
-}
-
-.ctaButton:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 4px;
+  margin-bottom: var(--space-2);
 }
 
 .serviceTitle {
-  padding: 8px 0;
-  border-bottom: solid 2px var(--text-color);
+  margin-bottom: var(--space-3);
 }
 
 /* Intro reel (MKT-18): fills the column, keeps the 16:9 box before the
@@ -167,5 +129,5 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  background: var(--border-color);
+  background: var(--c-raise-2);
 }

@@ -1,4 +1,8 @@
-/* Use existing CSS variables for theme consistency */
+/* Blog pages: layout only. Titles, cards, badges, links and the loading bars
+   are the cengo design system's (.c-hero, .c-lead, .c-card, .c-badge,
+   .c-link, .c-skeleton); the post body (Markdown, diagrams) is styled below.
+   The server finds this stylesheet by .blog-container and
+   .blog-post-container (src/server/static.ts). */
 .blog-container {
   min-height: 100vh;
   padding: 80px 20px;
@@ -7,9 +11,7 @@
 }
 
 .blog-title {
-  font-size: var(--fs-2xl);
-  color: var(--text-color);
-  margin-bottom: 16px;
+  margin-bottom: var(--space-3);
   text-align: center;
 }
 
@@ -18,9 +20,6 @@
   max-width: 40rem;
   margin: 0 auto 40px;
   text-align: center;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-  line-height: 1.6;
 }
 
 /* "Follow via RSS" under the empty state (MKT-20, MKT-07). */
@@ -29,82 +28,15 @@
   margin: 1.25rem auto 0;
 }
 
-.blog-empty-feed a {
-  color: var(--text-color);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
 .blog-grid {
   display: grid;
-  gap: 30px;
-}
-
-/* The whole card is the link (DSG-27): the title link's ::after covers the
-   card (a stretched link, no second link in the markup). Hover underlines
-   the title; keyboard focus on the link rings the whole card. */
-.blog-card {
-  position: relative;
-  border-left: 4px solid var(--text-color);
-  padding: 20px;
-  transition: transform 0.2s ease;
-  background: transparent;
-}
-
-.blog-card:hover {
-  transform: translateX(5px);
-}
-
-.blog-card:focus-within {
-  outline: 2px solid var(--text-color);
-  outline-offset: 4px;
+  gap: var(--space-5);
 }
 
 .blog-cover {
   width: 100%;
   height: 200px;
   object-fit: cover;
-  margin-bottom: 15px;
-}
-
-.blog-post-title {
-  font-size: var(--fs-lg);
-  margin-bottom: 10px;
-}
-
-.blog-post-title a {
-  color: var(--text-color);
-  text-decoration: none;
-}
-
-.blog-post-title a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.blog-post-title a:hover,
-.blog-card:hover .blog-post-title a {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-/* The card's ring stands for the link's own. */
-.blog-post-title a:focus-visible {
-  outline: none;
-}
-
-.blog-excerpt {
-  color: var(--text-color);
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-.blog-date {
-  color: var(--text-color);
-  font-size: var(--fs-sm);
-  display: block;
 }
 
 /* One screen high at least, like the skeleton that stands in for it, so a
@@ -120,15 +52,7 @@
 
 .blog-back {
   display: inline-block;
-  color: var(--text-color);
-  text-decoration: none;
-  margin-bottom: 30px;
-  font-size: var(--fs-base);
-  transition: transform 0.2s;
-}
-
-.blog-back:hover {
-  transform: translateX(-5px);
+  margin-bottom: var(--space-5);
 }
 
 .blog-post-cover {
@@ -139,84 +63,46 @@
   max-height: 400px;
   object-fit: cover;
   margin: 20px 0;
-  border-left: 10px solid var(--text-color);
 }
 
 .blog-post-title-full {
-  font-size: var(--fs-2xl);
-  color: var(--text-color);
   margin: 20px 0;
 }
 
 /* Byline under the title (SEO-16, MKT-17): the human author, then the AI
-   co-author. The author link keeps the text colour and is underlined. */
+   co-author. */
 .blog-post-byline {
-  margin: 0 0 8px;
-  color: var(--text-color);
-  font-size: var(--fs-base);
-}
-
-.blog-post-byline a {
-  color: var(--text-color);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+  margin: 0 0 var(--space-2);
 }
 
 .blog-post-date {
-  color: var(--text-color);
-  font-size: var(--fs-base);
   display: block;
-  margin-bottom: 30px;
+  margin-bottom: var(--space-5);
 }
 
 .blog-content {
   line-height: 1.8;
-  color: var(--text-color);
   font-size: var(--fs-md);
 }
 
-/* Blog: posts in the other language (T-12, DSG-19 step 4). The group comes
-   after the page language's posts; each title carries a monochrome language
-   badge. The badge text is the page text colour (contrast as body text); the
-   screen-reader text next to it says the language in words. (Moved here
-   from src/index.css: only the blog index renders these.) */
-.blog-other {
-  margin-top: 4rem;
-}
-
-.blog-other__title {
-  font-size: var(--fs-lg);
-  margin-bottom: 1.5rem;
-}
-
-.lang-badge {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.25rem 0.375rem;
-  border: 1px solid currentColor;
-  font: 700 var(--fs-sm) / 1 var(--font-body);
-  letter-spacing: 0.04em;
-  vertical-align: middle;
-}
-
-/* Error and empty states use the shared StatusState (src/components/
-   statusstate, DSG-20); the loading placeholders are the skeletons below. */
-
-/* Only the other-language group failed (T-12): its inline state takes the
-   group's place under the page language's posts, with the group's spacing
-   (.blog-other above). */
+/* Blog: posts in the other language (T-12, DSG-19 step 4), after the page
+   language's posts; each title carries the system's language badge. If only
+   that group failed, its inline state takes the group's place. */
+.blog-other,
 .blog-container .blog-other-error {
   margin-top: 4rem;
 }
 
+.blog-other__title {
+  margin-bottom: var(--space-4);
+}
+
 /* End of a post (MKT-07, SEO-16): author box, the AI note, follow links and
-   the contact call to action. Same voice as the rest of the blog: a 4px rule
-   on the left, theme tokens only, square corners. */
+   the contact call to action. Theme tokens only. */
 .post-footer {
   margin-top: 4rem;
-  padding-top: 2rem;
+  padding-top: var(--space-5);
   border-top: 1px solid var(--border-color);
-  color: var(--text-color);
 }
 
 .author-box {
@@ -224,7 +110,7 @@
   gap: 1.25rem;
   align-items: flex-start;
   padding-left: 1.25rem;
-  border-left: 4px solid var(--text-color);
+  border-left: 2px solid var(--text-color);
 }
 
 .author-box__photo {
@@ -246,7 +132,7 @@
 }
 
 .author-box__role {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -259,42 +145,23 @@
 .author-box__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: var(--space-2) 1.25rem;
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.author-box__links a,
-.post-footer__follow a,
-.post-footer__cta a {
-  color: var(--text-color);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.author-box__links a:hover,
-.post-footer__follow a:hover,
-.post-footer__cta a:hover,
-.blog-post-byline a:hover,
-.blog-empty-feed a:hover {
-  opacity: 0.8;
 }
 
 .ai-disclosure {
-  margin: 1rem 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
-.post-footer__follow {
-  margin: 1.5rem 0 0;
+.post-footer__follow,
+.post-footer__cta {
+  margin: var(--space-4) 0 0;
 }
 
 .post-footer__cta {
-  margin: 1.5rem 0 0;
   font-family: var(--font-display);
   font-synthesis: none;
   font-size: var(--fs-md);
@@ -306,26 +173,19 @@
   }
 }
 
-/* Loading skeletons (PERF-16). A post skeleton is as high as a screen and
-   uses the post container's padding, so the page below and the fixed social
-   icons stay where they are when the post arrives. Only opacity moves, and
-   not at all for reduced motion (FE-06). */
+/* Loading skeletons (PERF-16): the bars are .c-skeleton (an opacity pulse,
+   still under reduced motion through base.css); only their sizes are here.
+   A post skeleton is as high as a screen and uses the post container's
+   padding, so nothing moves when the post arrives. */
 .blog-skeleton--post {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.blog-skeleton__bar {
-  display: block;
-  height: 1rem;
-  background: var(--border-color);
-  animation: blog-skeleton-pulse 1.6s ease-in-out infinite;
-}
-
 .blog-skeleton__back {
   width: 8rem;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-3);
 }
 
 .blog-skeleton__title {
@@ -339,8 +199,7 @@
 
 .blog-skeleton__date {
   width: 11rem;
-  height: 0.9rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-4);
 }
 
 .blog-skeleton__line {
@@ -356,29 +215,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  padding: 20px;
-  border-left: 4px solid var(--border-color);
+  padding: var(--space-3) 0;
+  border-top: 2px solid var(--border-color);
 }
 
 .blog-skeleton__card-title {
   width: 55%;
   height: 1.8rem;
-}
-
-@keyframes blog-skeleton-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blog-skeleton__bar {
-    animation: none;
-  }
 }
 
 /* Markdown styling */

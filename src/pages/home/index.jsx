@@ -1,6 +1,5 @@
 import { preload } from "react-dom";
 import styles from "./home.module.css";
-import button from "../../components/actionbutton/button.module.css";
 import { Link } from "react-router-dom";
 import { LatestPosts } from "../../components/latestposts";
 import { useContent, useLocalePath, useRoute, useT } from "../../i18n";
@@ -91,13 +90,13 @@ export const Home = () => {
               <p className={styles.introProof}>{hero.proofLine}</p>
               {/* One action, one evidence link (MKT-19). The button is the
                   link itself, with no block element inside it, so the focus
-                  outline wraps the whole button (DSG-28). It is the site's one
-                  button style (FE-01: no sliding fill layers). */}
+                  outline wraps the whole button (DSG-28): the design
+                  system's action button (.c-btn, its fill hover). */}
               <div className={styles.actions}>
                 <Link
                   to={lp("/contact")}
                   id="button_h"
-                  className={`${button.button} btn`}
+                  className="c-btn c-btn--primary"
                   onClick={() =>
                     track("cta_clicked", { cta_id: CTA.HERO_CONTACT })
                   }
@@ -106,7 +105,7 @@ export const Home = () => {
                 </Link>
                 <Link
                   to={lp("/portfolio")}
-                  className={styles.textLink}
+                  className="c-link"
                   onClick={() =>
                     track("cta_clicked", { cta_id: CTA.HERO_PORTFOLIO })
                   }

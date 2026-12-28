@@ -22,3 +22,6 @@ claudedocs/
 
 # static files served as-is
 public/.well-known/
+
+# vendored design system (cengo-design-system, checked by its check.mjs)
+src/styles/cengo/

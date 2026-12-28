@@ -8,6 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import switcherStyles from "../../../src/components/langswitch/langswitch.module.css";
+import { systemRule } from "../css/support.js";
 
 vi.mock("../../../src/seo/routes.js", async (importOriginal) => {
   const actual = await importOriginal();
@@ -266,17 +267,39 @@ describe("styles (DSG-19 step 7, criteria 3-4; checked on the CSS source)", () =
     expect(tokens).toMatch(/--header-height:\s*50px;/);
   });
 
+  // The items are the design system's header tabs (.c-tab): the weight, the
+  // inset underline and the focus ring are its rules (src/styles/cengo/parts/
+  // nav.css); the module only sizes the items and must not override them.
+  const tab = (selector) => systemRule("nav", selector);
+  const markup = readFileSync(
+    join(process.cwd(), "src/components/langswitch/index.jsx"),
+    "utf8",
+  );
+
+  it("draws both items as header tabs", () => {
+    expect(
+      markup.match(/className=\{`c-tab \$\{styles\.item\}`\}/g),
+    ).toHaveLength(2);
+    expect(rule(".item")).not.toMatch(/font|box-shadow|outline/);
+    expect(css).not.toMatch(/aria-current|focus/);
+  });
+
   it("marks the current language by weight and underline, the other at 400", () => {
-    expect(rule(".item")).toMatch(/font:\s*400 /);
-    expect(rule(".item[aria-current]")).toMatch(/font-weight:\s*700/);
-    expect(rule(".item[aria-current]")).toMatch(
-      /box-shadow:\s*inset 0 -2px 0 var\(--text-color\)/,
+    expect(tab(".c-tab").font).toMatch(/^400 /);
+    expect(tab(".c-tab[aria-current]")).toEqual({
+      "font-weight": "700",
+      "box-shadow": "inset 0 -2px 0 var(--c-accent)",
+    });
+    // The portfolio (no data-brand) keeps the accent at the text colour.
+    expect(systemRule("tokens", ":root", "cengo.tokens")["--c-accent"]).toBe(
+      "var(--c-text)",
     );
   });
 
   it("shows a 2px solid focus ring in the text colour", () => {
-    expect(rule("a.item:focus-visible")).toMatch(
-      /outline:\s*2px solid var\(--text-color\)/,
-    );
+    expect(tab(".c-tab:focus-visible")).toEqual({
+      outline: "2px solid var(--c-text)",
+      "outline-offset": "-4px",
+    });
   });
 });

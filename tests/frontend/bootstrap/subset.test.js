@@ -5,9 +5,9 @@
 // - the shipped CSS stays inside the PERF-09 budget,
 // - every Bootstrap class the source names is still compiled (the rendered
 //   pages are checked in rendered-classes.test.jsx),
-// - unused modules stay out, the contact alert and the DSG-01 table keep
-//   their rules, .navbar-brand is local, and nothing imports the precompiled
-//   Bootstrap CSS any more.
+// - unused modules stay out (alerts, fields, buttons, tables and type are the
+//   cengo design system's), .brand is local, and nothing imports the
+//   precompiled Bootstrap CSS any more.
 import { gzipSync } from "node:zlib";
 import { transformWithEsbuild } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -21,6 +21,7 @@ import {
   read,
   sourceClassNames,
 } from "./support.js";
+import { systemRule } from "../css/support.js";
 
 let css;
 let warnings;
@@ -106,9 +107,10 @@ describe("class coverage (FE-21 step 1)", () => {
     const used = [...sourceClassNames()].filter(([name]) =>
       bootstrap.has(name),
     );
-    // Sanity: the scan finds the classes the pages are built with.
+    // Sanity: the scan finds the utilities the pages are built with (fields,
+    // buttons, tables and headings are the design system's c-* classes).
     expect(used.map(([name]) => name)).toEqual(
-      expect.arrayContaining(["display-4", "form-control", "table", "btn"]),
+      expect.arrayContaining(["d-flex", "align-items-center", "mb-5", "py-4"]),
     );
     const missing = used
       .filter(([name]) => !compiled.has(name) && !local.has(name))
@@ -131,7 +133,7 @@ describe("class coverage (FE-21 step 1)", () => {
     ]) {
       expect(compiled, name).not.toContain(name);
     }
-    for (const name of ["d-flex", "align-items-center", "w-100", "mb-0"]) {
+    for (const name of ["d-flex", "align-items-center", "mb-0"]) {
       expect(compiled, name).toContain(name);
     }
   });
@@ -152,21 +154,14 @@ describe("class coverage (FE-21 step 1)", () => {
     }
   });
 
-  it("keeps the grid react-bootstrap renders and the type helpers", () => {
+  it("keeps the grid react-bootstrap renders", () => {
     for (const name of [
       "container",
       "row",
       "col-lg-5",
-      "col-lg-6",
       "col-lg-7",
       "col-lg-8",
       "col-lg-12",
-      "display-4",
-      "h3",
-      "h5",
-      "list-unstyled",
-      "caption-top",
-      "form-label",
     ]) {
       expect(compiled, name).toContain(name);
     }
@@ -194,6 +189,20 @@ describe("class coverage (FE-21 step 1)", () => {
       "order-xxl-1",
       "text-bg-primary",
       "visually-hidden",
+      // Type, fields, buttons, alerts and tables are the design system's.
+      "display-4",
+      "list-unstyled",
+      "caption-top",
+      "form-label",
+      "form-control",
+      "btn",
+      "btn-close",
+      "alert",
+      "alert-success",
+      "alert-danger",
+      "alert-dismissible",
+      "alert-link",
+      "table",
     ]) {
       expect(compiled, name).not.toContain(name);
     }
@@ -202,47 +211,20 @@ describe("class coverage (FE-21 step 1)", () => {
   });
 });
 
-describe("components kept on purpose", () => {
-  it("styles the contact alert and its close button (FE-21 criterion 4)", () => {
-    for (const name of [
-      "alert",
-      "alert-success",
-      "alert-danger",
-      "alert-dismissible",
-      "alert-link",
-      "btn-close",
-    ]) {
-      expect(compiled, name).toContain(name);
+// The contact alert, its close button, the fields and the about table moved
+// to the cengo design system (c-alert, c-icon, c-input; the timeline table is
+// laid out in about.module.css): the subset compiles none of their Bootstrap
+// modules (checked above), and the system parts that replace them are loaded.
+describe("components left to the design system", () => {
+  it("loads the system parts the contact page is built with", () => {
+    const index = read("src/index.css");
+    for (const part of ["feedback", "form", "button"]) {
+      expect(index).toContain(`@import "./styles/cengo/parts/${part}.css";`);
     }
-    expect(declarations(css, ".alert-dismissible .btn-close")).toMatchObject({
-      position: "absolute",
-    });
-    expect(declarations(css, ".btn-close").background).toMatch(
-      /var\(--bs-btn-close-bg\)/,
-    );
-    expect(declarations(css, ".btn-close")["--bs-btn-close-bg"]).toMatch(
-      /^url\("data:image\/svg\+xml/,
-    );
-  });
-
-  it("paints table cells from --bs-table-* variables, so DSG-01 still applies", () => {
-    expect(declarations(css, ".table")).toMatchObject({
-      "--bs-table-bg": "var(--bs-body-bg)",
-      "--bs-table-color": "var(--bs-emphasis-color)",
-    });
-    const cell = declarations(css, ".table>:not(caption)>*>*");
-    expect(cell["background-color"]).toBe("var(--bs-table-bg)");
-    expect(cell.color).toMatch(/var\(--bs-table-color\)/);
-    // DSG-01's override (two classes) outranks .table (one class).
-    expect(
-      declarations(
-        read("src/pages/about/about.module.css"),
-        ".page :global(.table)",
-      ),
-    ).toMatchObject({
-      "--bs-table-bg": "transparent",
-      "--bs-table-color": "var(--text-color)",
-    });
+    const contact = read("src/pages/contact/index.jsx");
+    for (const name of ["c-alert", "c-icon", "c-input", "c-btn"]) {
+      expect(contact, name).toContain(name);
+    }
   });
 });
 
@@ -272,15 +254,24 @@ describe(".brand is local (PERF-09 step 4, FE-21 step 4)", () => {
     });
   });
 
-  it("sits above .navAction, which still sets padding, margin, size and color", () => {
+  it("sits above .navAction; the tab box (padding, margin, size, color) is the system's .c-tab", () => {
     expect(header.indexOf(".brand {")).toBeLessThan(
       header.indexOf(".navAction {"),
     );
-    expect(declarations(header, ".navAction")).toMatchObject({
-      padding: "0 var(--space-3)",
+    expect(read("src/header/index.jsx")).toContain(
+      "className={`c-tab c-brand ${styles.brand} ${styles.navAction}`}",
+    );
+    expect(systemRule("nav", ".c-tab")).toMatchObject({
+      padding: "0 16px",
       margin: "0",
-      "font-size": "var(--fs-md)",
-      color: "var(--text-color)",
+      font: "400 var(--c-fs-sm)/1 var(--c-font)",
+      color: "var(--c-text)",
     });
+    // .c-brand sets the brand's size and face; neither touches
+    // text-decoration, so .brand's two declarations still apply.
+    expect(systemRule("nav", ".c-brand")).not.toHaveProperty("text-decoration");
+    expect(declarations(header, ".navAction")).not.toHaveProperty(
+      "text-decoration",
+    );
   });
 });

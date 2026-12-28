@@ -14,6 +14,7 @@ import {
   read,
   rules,
   stylesheets,
+  systemRule,
 } from "./support.js";
 import { GLOBAL_CSS } from "../css-arch/global-css.js";
 
@@ -26,10 +27,17 @@ const fontSizes = () =>
 describe("type scale (FE-19 steps 1-2)", () => {
   it("defines six --fs-* steps and the three family stacks on :root", () => {
     const root = declared(INDEX, ":root");
-    for (const step of SCALE) expect(root).toHaveProperty(`--fs-${step}`);
-    expect(root["--font-display"]).toMatch(/^"Marcellus", .*serif$/);
-    expect(root["--font-body"]).toMatch(/^"Raleway", .*sans-serif$/);
-    expect(root["--font-mono"]).toMatch(/^ui-monospace, .*monospace$/);
+    for (const step of SCALE) {
+      expect(root[`--fs-${step}`]).toBe(`var(--c-fs-${step})`);
+    }
+    // The stacks are the design system's (vendored tokens), aliased here.
+    expect(root["--font-display"]).toBe("var(--c-display)");
+    expect(root["--font-body"]).toBe("var(--c-font)");
+    expect(root["--font-mono"]).toBe("var(--c-mono)");
+    const system = systemRule("tokens", ":root", "cengo.tokens");
+    expect(system["--c-display"]).toMatch(/^"Marcellus", .*serif$/);
+    expect(system["--c-font"]).toMatch(/^"Raleway", .*sans-serif$/);
+    expect(system["--c-mono"]).toMatch(/^ui-monospace, .*monospace$/);
   });
 
   it("has at most 8 distinct font-size values in src CSS (the audit counted 22)", () => {
@@ -47,11 +55,9 @@ describe("type scale (FE-19 steps 1-2)", () => {
   });
 
   it("puts the menu links on the largest step (was 4.8vw)", () => {
-    expect(
-      declared(read("src/header/header.module.css"), ".navLink"),
-    ).toMatchObject({
-      "font-size": "var(--fs-2xl)",
-    });
+    // The full-screen menu links are the design system's .c-nav.
+    expect(read("src/header/index.jsx")).toContain("c-nav");
+    expect(systemRule("nav", ".c-nav a").font).toContain("var(--c-fs-2xl)");
     expect(read("src/header/header.module.css")).not.toMatch(
       /\d+(\.\d+)?vw\s*;/,
     );
@@ -146,14 +152,12 @@ describe("no synthetic bold (DSG-17, FE-19 step 3)", () => {
     expect(off).toEqual([]);
   });
 
-  it("compiles Bootstrap's headings, .display-* and .lead at 400 (W4 handoff)", async () => {
+  it("compiles Bootstrap's headings at 400 and no .display-* or .lead (W4 handoff)", async () => {
     const subset = read("src/styles/bootstrap-subset.scss");
     const variables = subset.indexOf('@import "bootstrap/scss/variables";');
-    for (const name of ["headings", "display", "lead"]) {
-      const at = subset.indexOf(`$${name}-font-weight: 400;`);
-      expect(at, name).toBeGreaterThan(-1);
-      expect(at, name).toBeLessThan(variables);
-    }
+    const at = subset.indexOf("$headings-font-weight: 400;");
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(variables);
     const { css } = await compileSubset(scssOptions);
     const compiledRules = rules(css);
     const weightOf = (test) =>
@@ -164,10 +168,12 @@ describe("no synthetic bold (DSG-17, FE-19 step 3)", () => {
     const headings = weightOf((s) => /^\.?h[1-6]$/.test(s));
     expect(headings.length).toBeGreaterThan(0);
     expect(new Set(headings)).toEqual(new Set(["400"]));
-    const display = weightOf((s) => /^\.display-\d$/.test(s));
-    expect(display.length).toBeGreaterThan(0);
-    expect(new Set(display)).toEqual(new Set(["400"]));
-    expect(new Set(weightOf((s) => s === ".lead"))).toEqual(new Set(["400"]));
+    // Display sizes and the lead are the design system's (.c-hero, .c-lead).
+    expect(
+      compiledRules.some((rule) =>
+        rule.selectors.some((s) => /^\.display-\d$|^\.lead$/.test(s)),
+      ),
+    ).toBe(false);
   }, 30_000);
 });
 

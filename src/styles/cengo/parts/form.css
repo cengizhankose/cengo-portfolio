@@ -1,0 +1,115 @@
+/* cengo-design-system 1.3.0 · form · elle değiştirme, kaynağı güncelle */
+@layer cengo.tokens, cengo.base, cengo.components;
+@layer cengo.components {
+  .c-field { display: grid; gap: 6px; min-width: 0; }
+  .c-field__label { display: flex; justify-content: space-between; gap: var(--c-2); font: 600 var(--c-fs-sm)/1.4 var(--c-font); color: var(--c-text); }
+  .c-field__label small { font-weight: 400; color: var(--c-muted); font-size: inherit; }
+  .c-field__hint, .c-field__error { margin: 0; font-size: var(--c-fs-sm); line-height: 1.4; color: var(--c-muted); }
+  .c-field__error { display: none; color: var(--c-bad); }
+  .c-field:has([aria-invalid="true"]) .c-field__error { display: block; }
+  .c-field:has([aria-invalid="true"]) .c-field__hint { display: none; }
+
+  .c-field__ok { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--c-fs-sm); line-height: 1.4; color: var(--c-ok); }
+  .c-field__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c-2); }
+  .c-field__row > .c-btn { min-height: 44px; }
+
+  .c-input {
+    box-sizing: border-box; width: 100%; height: 44px; margin: 0; padding: 0 12px;
+    border: 1px solid var(--c-edge); border-radius: 0; background: var(--c-bg); color: var(--c-text);
+    font: 400 var(--c-fs-base)/1.5 var(--c-font); font-variant-numeric: lining-nums; appearance: none;
+    transition: border-color var(--c-fast), background-color var(--c-fast);
+  }
+  .c-input::placeholder { color: var(--c-muted); opacity: 1; }
+  .c-input:hover { border-color: var(--c-text); }
+  .c-input:focus-visible { outline: 2px solid var(--c-text); outline-offset: -1px; border-color: var(--c-text); background: var(--c-raise); }
+  .c-input[aria-invalid="true"] { border-color: var(--c-bad); }
+  .c-input[aria-invalid="true"]:focus-visible { outline-color: var(--c-bad); }
+  .c-input:disabled { border-color: var(--c-line); background: var(--c-raise); color: var(--c-muted); cursor: not-allowed; }
+  .c-input[readonly] { border-color: transparent; border-bottom-color: var(--c-line); background: transparent; }
+  textarea.c-input { height: auto; min-height: 104px; padding: 10px 12px; resize: vertical; }
+  select.c-input {
+    padding-right: 40px; cursor: pointer; background-repeat: no-repeat; background-size: 6px 6px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  }
+
+  .c-search { position: relative; display: block; }
+  .c-search > .c-i { position: absolute; left: 14px; top: 14px; color: var(--c-muted); pointer-events: none; }
+  .c-search > .c-input { padding-inline: 40px; }
+  .c-search > .c-input::-webkit-search-cancel-button { display: none; }
+  .c-search > .c-icon { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; }
+  .c-search:has(.c-input:placeholder-shown) > .c-icon { display: none; }
+
+  /* Onay, seçim ve anahtar: yerel input, kendi çizimimiz. */
+  .c-check { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; min-height: 24px; font-size: var(--c-fs-sm); line-height: 20px; cursor: pointer; }
+  .c-check:has(:disabled) { color: var(--c-muted); cursor: not-allowed; }
+  .c-box {
+    box-sizing: border-box; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0;
+    border: 1px solid var(--c-edge); border-radius: 0; background: var(--c-bg); appearance: none; cursor: inherit;
+    transition: border-color var(--c-fast), background-color var(--c-fast);
+  }
+  .c-box[type="radio"] { border-radius: 50%; }
+  .c-box::before { content: ""; width: 10px; height: 10px; background: var(--c-on-pick); transform: scale(0); transition: transform var(--c-fast) var(--c-ease); clip-path: polygon(14% 47%, 4% 58%, 40% 92%, 98% 20%, 86% 10%, 39% 69%); }
+  .c-box[type="radio"]::before { width: 8px; height: 8px; border-radius: 50%; clip-path: none; }
+  .c-box:indeterminate::before { transform: none; clip-path: inset(4px 0); }
+  .c-check:hover .c-box:not(:disabled), .c-box:hover:not(:disabled) { border-color: var(--c-text); }
+  .c-box:checked, .c-box:indeterminate { border-color: var(--c-pick); background: var(--c-pick); }
+  .c-box:checked::before { transform: none; }
+  .c-box[type="radio"]:indeterminate { border-color: var(--c-edge); background: var(--c-bg); }
+  .c-box[type="radio"]:indeterminate::before { transform: scale(0); }
+  .c-box:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-box[aria-invalid="true"] { border-color: var(--c-bad); }
+  .c-box:disabled { opacity: .5; }
+
+  .c-switch {
+    box-sizing: border-box; position: relative; flex: none; width: 40px; height: 22px; margin: 0; border: 1px solid var(--c-edge); border-radius: 0;
+    background: var(--c-bg); appearance: none; cursor: inherit; transition: background-color var(--c-fast), border-color var(--c-fast);
+  }
+  .c-switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; background: var(--c-muted); transition: transform var(--c-fast) var(--c-ease), background-color var(--c-fast); }
+  .c-check:hover .c-switch:not(:disabled), .c-switch:hover:not(:disabled) { border-color: var(--c-text); }
+  .c-switch:checked { border-color: var(--c-pick); background: var(--c-pick); }
+  .c-switch:checked::before { transform: translateX(18px); background: var(--c-on-pick); }
+  .c-switch:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-switch:disabled { opacity: .5; }
+
+  /* Filtre çipi: düğme (aria-pressed) ya da içinde input olan label. */
+  .c-chip {
+    box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: var(--c-2); min-height: var(--c-h-sm); margin: 0; padding: 0 12px;
+    border: 1px solid var(--c-edge); border-radius: 0; background: none; color: var(--c-text); font: 500 var(--c-fs-sm)/1.2 var(--c-font); font-variant-numeric: lining-nums; cursor: pointer;
+    transition: background-color var(--c-fast), border-color var(--c-fast);
+  }
+  .c-chip small { font-size: var(--c-fs-xs); color: var(--c-muted); }
+  .c-chip > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .c-chip:hover { border-color: var(--c-text); background: var(--c-raise-2); }
+  .c-chip:is([aria-pressed="true"], :has(input:checked)) { border-color: var(--c-pick); background: var(--c-pick); color: var(--c-on-pick); }
+  .c-chip:is([aria-pressed="true"], :has(input:checked)) small { color: inherit; }
+  .c-chip:is(:focus-visible, :has(input:focus-visible)) { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-chip:is(:disabled, :has(input:disabled)) { border-color: var(--c-line); background: none; color: var(--c-muted); cursor: not-allowed; }
+
+  .c-range { width: 100%; height: 24px; margin: 0; background: none; appearance: none; cursor: pointer; }
+  .c-range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 / var(--v, 50%) 100% no-repeat var(--c-edge); }
+  .c-range::-moz-range-track { height: 2px; background: var(--c-edge); }
+  .c-range::-moz-range-progress { height: 2px; background: var(--c-accent); }
+  .c-range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; border: 0; background: var(--c-text); appearance: none; transition: transform var(--c-fast) var(--c-ease); }
+  .c-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 0; background: var(--c-text); }
+  .c-range:hover::-webkit-slider-thumb { transform: scale(1.15); }
+  .c-range:active::-webkit-slider-thumb { background: var(--c-accent); }
+  .c-range:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-range:disabled { opacity: .5; cursor: not-allowed; }
+
+  .c-drop {
+    position: relative; box-sizing: border-box; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 136px; padding: 24px 20px;
+    border: 1px dashed var(--c-edge); color: var(--c-muted); font-size: var(--c-fs-sm); text-align: center; cursor: pointer; transition: border-color var(--c-fast), background-color var(--c-fast);
+  }
+  .c-drop strong { color: var(--c-text); font-weight: 600; font-size: var(--c-fs-base); overflow-wrap: anywhere; }
+  .c-drop > .c-i { width: 24px; height: 24px; color: var(--c-text); transition: transform var(--c-slow) var(--c-ease); }
+  .c-drop > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+  .c-drop:hover, .c-drop[data-over] { border-color: var(--c-text); background: var(--c-raise); }
+  .c-drop:is(:hover, [data-over]) > .c-i { transform: translateY(-3px); }
+  .c-drop[data-over], .c-drop[data-file] { border-style: solid; }
+  .c-drop:has(input:focus-visible) { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  .c-drop:has(input[aria-invalid="true"]:focus-visible) { outline-color: var(--c-bad); }
+  .c-drop > .c-progress { width: min(240px, 100%); margin-top: 6px; }
+  .c-drop[aria-busy="true"] { border-style: solid; cursor: progress; }
+  .c-drop:has([aria-invalid="true"]) { border-color: var(--c-bad); }
+}

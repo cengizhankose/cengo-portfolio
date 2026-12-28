@@ -1,0 +1,47 @@
+/* cengo-design-system 1.3.0 · feedback · elle değiştirme, kaynağı güncelle */
+@layer cengo.tokens, cengo.base, cengo.components;
+@layer cengo.components {
+  .c-alert { --_t: var(--c-text); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--c-line); border-left: 3px solid var(--_t); font-size: var(--c-fs-sm); line-height: 1.5; }
+  .c-alert > .c-i { margin-top: 2px; color: var(--_t); }
+  .c-alert b { display: block; font-weight: 600; }
+  .c-alert p { margin: 0; color: var(--c-muted); }
+  .c-alert[data-tone="ok"] { --_t: var(--c-ok); }
+  .c-alert[data-tone="warn"] { --_t: var(--c-warn); }
+  .c-alert[data-tone="bad"] { --_t: var(--c-bad); }
+  .c-alert .c-btn { margin-top: 10px; }
+  .c-alert > .c-icon { margin: -7px -8px -7px 0; }
+  /* Gönderim sonucunda odak uyarıya taşınır. */
+  .c-alert:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+
+  .c-toasts { position: fixed; inset: auto 16px 16px auto; z-index: 2000; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
+  .c-toast { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; min-height: 52px; box-sizing: border-box; background: var(--c-text); color: var(--c-bg); font: 500 var(--c-fs-sm)/1.4 var(--c-font); pointer-events: auto; animation: c-up var(--c-slow) var(--c-ease); }
+  .c-toast > span { flex: 1; min-width: 0; }
+  .c-toast > button:last-child { margin-right: 0; }
+  .c-toast > button { min-height: 36px; margin: 0; padding: 0 10px; border: 0; background: none; color: inherit; font: 600 var(--c-fs-sm)/1.2 var(--c-font); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .c-toast > button:hover { text-decoration-thickness: 2px; }
+  .c-toast > button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  @keyframes c-up { from { opacity: 0; transform: translateY(12px); } }
+
+  .c-progress { display: block; width: 100%; height: 4px; border: 0; background: var(--c-line); appearance: none; overflow: hidden; }
+  .c-progress::-webkit-progress-bar { background: var(--c-line); }
+  .c-progress::-webkit-progress-value { background: var(--c-accent); transition: width var(--c-slow) var(--c-ease); }
+  .c-progress::-moz-progress-bar { background: var(--c-accent); }
+  .c-progress:indeterminate { background: linear-gradient(90deg, var(--c-accent), var(--c-accent)) 0 0 / 35% 100% no-repeat var(--c-line); animation: c-slide 1.2s ease-in-out infinite; }
+  .c-progress:indeterminate::-webkit-progress-bar { background: none; }
+  .c-progress:indeterminate::-moz-progress-bar { background: none; }
+  @keyframes c-slide { from { background-position: -55% 0; } to { background-position: 155% 0; } }
+  /* Durdurulan parça %35 dolmuş gibi okunur: hareket yoksa çubuk tam dolu ve sabit. */
+  @media (prefers-reduced-motion: reduce) { .c-progress:indeterminate { background: var(--c-accent); animation: none; } }
+
+  .c-spinner { display: inline-block; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--c-text); border-right-color: transparent; border-radius: 50%; animation: c-spin2 .8s linear infinite; }
+  .c-spinner--lg { width: 32px; height: 32px; }
+  @keyframes c-spin2 { to { transform: rotate(1turn); } }
+
+  .c-skeleton { display: block; height: 1em; background: var(--c-raise-2); animation: c-pulse 1.6s ease-in-out infinite; }
+  @keyframes c-pulse { 50% { opacity: .45; } }
+
+  .c-empty { display: grid; justify-items: start; gap: var(--c-2); padding: 24px; border: 1px dashed var(--c-edge); }
+  .c-empty :is(h2, h3, h4, b) { margin: 0; font: 400 var(--c-fs-lg)/1.25 var(--c-display); font-synthesis: none; }
+  .c-empty p { margin: 0; color: var(--c-muted); }
+  .c-empty .c-btn { margin-top: var(--c-2); }
+}

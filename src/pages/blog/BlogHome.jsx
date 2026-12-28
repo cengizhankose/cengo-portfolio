@@ -39,7 +39,7 @@ function PostCard({ post, locale, heading: Heading, t }) {
   const iso = toIsoDate(date);
 
   return (
-    <article className="blog-card" lang={lang}>
+    <article className="blog-card c-card" lang={lang}>
       {post.coverImage && (
         <img
           src={post.coverImage}
@@ -51,12 +51,12 @@ function PostCard({ post, locale, heading: Heading, t }) {
           className="blog-cover"
         />
       )}
-      <Heading className="blog-post-title">
+      <Heading className="blog-post-title c-card__title">
         <Link to={localePath(lang, `/blog/${post.slug}`)}>{post.title}</Link>
         {foreign && (
           <>
             {" "}
-            <span className="lang-badge" aria-hidden="true">
+            <span className="lang-badge c-badge" aria-hidden="true">
               {lang.toUpperCase()}
             </span>
             <span className="visually-hidden" lang={locale}>
@@ -66,10 +66,10 @@ function PostCard({ post, locale, heading: Heading, t }) {
           </>
         )}
       </Heading>
-      {post.excerpt && <p className="blog-excerpt">{post.excerpt}</p>}
+      {post.excerpt && <p>{post.excerpt}</p>}
       {iso && (
         <time
-          className="blog-date"
+          className="c-card__meta"
           dateTime={iso}
           lang={foreign ? locale : undefined}
         >
@@ -105,8 +105,8 @@ function BlogHomePage() {
 
   return (
     <div className="blog-container">
-      <h1 className="blog-title">{t("blog.title")}</h1>
-      <p className="blog-tagline">{t("blog.tagline")}</p>
+      <h1 className="blog-title c-hero">{t("blog.title")}</h1>
+      <p className="blog-tagline c-lead">{t("blog.tagline")}</p>
       {status === "loading" && <ListSkeleton />}
       {status === "error" && (
         <StatusState
@@ -133,7 +133,9 @@ function BlogHomePage() {
       )}
       {empty && (
         <p className="blog-empty-feed">
-          <a href={localePath(locale, FEED_PATH)}>{t("blog.emptyFeed")}</a>
+          <a className="c-link" href={localePath(locale, FEED_PATH)}>
+            {t("blog.emptyFeed")}
+          </a>
         </p>
       )}
       {own.length > 0 && (
@@ -161,7 +163,7 @@ function BlogHomePage() {
       )}
       {other.length > 0 && (
         <section className="blog-other" aria-labelledby="other-lang">
-          <h2 id="other-lang" className="blog-other__title">
+          <h2 id="other-lang" className="blog-other__title c-heading">
             {t("blog.otherLanguage")}
           </h2>
           <div className="blog-grid">

@@ -15,7 +15,7 @@ export function ProofSection() {
       aria-labelledby="home-proof-title"
     >
       <Container>
-        <h2 className="h3 py-4" id="home-proof-title">
+        <h2 className="c-title py-4" id="home-proof-title">
           {t("home.proofTitle")}
         </h2>
         <ProofStrip variant="compact" />

@@ -190,7 +190,10 @@ const Headermain = () => {
       </a>
       <header className={headerClass} lang={uiLocale} ref={headerRef}>
         <div className={styles.bar}>
-          <Link className={`${styles.brand} ${styles.navAction}`} to={lp("/")}>
+          <Link
+            className={`c-tab c-brand ${styles.brand} ${styles.navAction}`}
+            to={lp("/")}
+          >
             {logotext}
           </Link>
 
@@ -203,9 +206,9 @@ const Headermain = () => {
           >
             <div className={styles.menuPanel}>
               <nav aria-label={t("nav.label")}>
-                <ul className={styles.menuList}>
+                <ul className={`c-nav ${styles.menuList}`}>
                   {NAV_ITEMS.map(({ path, key }, index) => (
-                    <li className={styles.menuItem} key={path}>
+                    <li key={path}>
                       {/* Home is current on its own path only (`end`),
                           also on /tr. */}
                       <NavLink
@@ -228,12 +231,12 @@ const Headermain = () => {
             <LanguageSwitcher />
             <Themetoggle
               label={t("a11y.darkTheme")}
-              className={`${styles.navAction} ${styles.themeToggle}`}
+              className={`c-tab ${styles.navAction} ${styles.themeToggle}`}
             />
             <button
               ref={buttonRef}
               type="button"
-              className={`${styles.menuButton} ${styles.navAction}`}
+              className={`c-tab ${styles.menuButton} ${styles.navAction}`}
               aria-label={t("nav.menu")}
               aria-expanded={isOpen}
               aria-controls={MENU_ID}
@@ -260,7 +263,7 @@ const Headermain = () => {
           <div className={styles.colophon}>
             <Link
               to={lp("/privacy")}
-              className="menu_footer__privacy"
+              className="menu_footer__privacy c-link c-link--quiet"
               onClick={() => closeMenu(lp("/privacy"))}
             >
               {t("nav.privacy")}

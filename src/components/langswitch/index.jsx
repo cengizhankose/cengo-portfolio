@@ -58,7 +58,11 @@ export function LanguageSwitcher() {
           if (code === current) {
             return (
               <li key={code}>
-                <span className={styles.item} aria-current="true" lang={code}>
+                <span
+                  className={`c-tab ${styles.item}`}
+                  aria-current="true"
+                  lang={code}
+                >
                   {visible}
                   <span className="visually-hidden">
                     {" – "}
@@ -78,7 +82,7 @@ export function LanguageSwitcher() {
           return (
             <li key={code}>
               <Link
-                className={styles.item}
+                className={`c-tab ${styles.item}`}
                 to={href}
                 hrefLang={code}
                 lang={code}

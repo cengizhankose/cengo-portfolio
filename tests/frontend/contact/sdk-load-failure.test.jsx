@@ -46,7 +46,8 @@ describe("SDK chunk not loaded", () => {
     await user.click(screen.getByRole("button", { name: "Send details" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveClass("alert-danger");
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "bad");
     expect(alert.textContent).not.toMatch(/Failed to fetch|TypeError/);
     expect(
       within(alert).getByRole("link", { name: /email me/i }),

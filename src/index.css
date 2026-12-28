@@ -1,8 +1,18 @@
-/* Global styles (FE-20). src/entry-client.jsx imports this one file; the work
-   is in two files, each in its own cascade layer (order: src/styles/layers.css).
-   Component and page styles are CSS Modules next to their components. */
+/* Global styles (FE-20). src/entry-client.jsx imports this one file: the
+   site's tokens and base in their layers, then the parts of the cengo design
+   system the site uses (they put themselves into cengo.tokens, cengo.base
+   and cengo.components; order: src/styles/layers.css). Component and page
+   styles are CSS Modules next to their components. overlay.css is not
+   imported: the site has no dialog, menu list or tooltip. */
 /* Same statement as src/styles/layers.css (imported first by App.jsx): kept
    here so the order also holds if this file is ever the first to load. */
-@layer vendor, tokens, base;
+@layer vendor, tokens, base, cengo;
 @import "./styles/tokens.css" layer(tokens);
 @import "./styles/base.css" layer(base);
+@import "./styles/cengo/parts/tokens.css";
+@import "./styles/cengo/parts/text.css";
+@import "./styles/cengo/parts/button.css";
+@import "./styles/cengo/parts/form.css";
+@import "./styles/cengo/parts/feedback.css";
+@import "./styles/cengo/parts/nav.css";
+@import "./styles/cengo/parts/display.css";

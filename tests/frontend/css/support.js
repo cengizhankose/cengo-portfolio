@@ -20,11 +20,17 @@ export function filesUnder(dir) {
   );
 }
 
-/** src/**\/*.css, without the generated @font-face file. */
+/** The vendored cengo design system (never edited here; its own check.mjs
+    guards it, and the size budget counts the parts src/index.css imports). */
+export const VENDORED = "src/styles/cengo/";
+
+/** src/**\/*.css: the site's own stylesheets, without the generated
+    @font-face file and the vendored design system. */
 export const stylesheets = () =>
   filesUnder("src")
     .filter((file) => file.endsWith(".css"))
     .filter((file) => file !== "src/styles/fonts.css")
+    .filter((file) => !file.startsWith(VENDORED))
     .sort();
 
 export const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -121,6 +127,20 @@ export function declared(css, selector, at = []) {
     Object.assign(merged, rule.props);
   }
   return merged;
+}
+
+/**
+ * Declarations of `selector` in a vendored design-system part
+ * (src/styles/cengo/parts/<part>.css), inside its `@layer <layer>` block.
+ * The `@layer a, b, c;` order statements are dropped first so the parser
+ * sees the blocks.
+ */
+export function systemRule(part, selector, layer = "cengo.components") {
+  const css = read(`${VENDORED}parts/${part}.css`).replace(
+    /@layer [^{};]+;/g,
+    "",
+  );
+  return declared(css, selector, [`@layer ${layer}`]);
 }
 
 /** [file, property, value, selector] for every declaration in src CSS. */

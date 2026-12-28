@@ -171,12 +171,21 @@ describe("rail and menu footer CSS (DSG-12)", () => {
   const MOBILE = "max-width: 1279.98px";
 
   // FE-01: the sizes are spacing tokens: --space-4 24px, --space-5 32px,
-  // --space-2 8px (src/styles/tokens.css).
+  // --space-2 8px (src/styles/tokens.css, aliases of the design system's
+  // --c-4 / --c-5 / --c-2 in src/styles/cengo/parts/tokens.css).
   it("rail: 32px wide at left 24px, icons 32x32, 8px apart", () => {
     const tokens = read("src/styles/tokens.css");
-    expect(tokens).toMatch(/--space-2: 0\.5rem;/);
-    expect(tokens).toMatch(/--space-4: 1\.5rem;/);
-    expect(tokens).toMatch(/--space-5: 2rem;/);
+    const system = read("src/styles/cengo/parts/tokens.css");
+    for (const [step, rem] of [
+      [2, "\\.5rem"],
+      [4, "1\\.5rem"],
+      [5, "2rem"],
+    ]) {
+      expect(tokens).toMatch(
+        new RegExp(`--space-${step}: var\\(--c-${step}\\);`),
+      );
+      expect(system).toMatch(new RegExp(`--c-${step}: ${rem};`));
+    }
     expect(rule(rail, ".rail")).toMatchObject({
       position: "fixed",
       left: "var(--space-4)",
@@ -231,6 +240,9 @@ describe("rail and menu footer CSS (DSG-12)", () => {
       display: "flex",
       "flex-wrap": "wrap",
       gap: "var(--space-1) var(--space-3)",
+    });
+    // The footer list is a <ul>: base.css draws every list unmarked.
+    expect(rule(read("src/styles/base.css"), "ul")).toMatchObject({
       "list-style": "none",
     });
     expect(rule(header, ".footerSocial a")).toMatchObject({

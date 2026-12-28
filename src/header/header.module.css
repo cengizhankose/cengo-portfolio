@@ -3,15 +3,17 @@
 
    The header is a strip under the page frame: the brand on the left, the
    language switcher, the theme toggle and the menu button on the right.
-   Its controls are tabs: boxes of the surface colour, --header-height tall,
-   2px apart, hanging from the frame. At the top of the page the strip itself
-   is clear, so the hero under it is unchanged; once the page scrolls the
-   whole strip takes the page background and no text runs between the tabs
+   Its controls are the design system's header tabs (.c-tab, the brand also
+   .c-brand): boxes of the page colour, --header-height tall, 2px apart,
+   hanging from the frame. At the top of the page the strip itself is clear,
+   so the hero under it is unchanged; once the page scrolls the whole strip
+   takes the page background and no text runs between the tabs
    (.isScrolled).
 
    The navigation is the full-screen panel the menu button opens (FE-11), at
-   every width; the active page is underlined and carries
-   aria-current="page" (DSG-18). */
+   every width; its links are the system's .c-nav (the current page is
+   underlined and carries aria-current="page", DSG-18). This sheet is layout
+   only: the strip, the panel, the colophon and the frame. */
 .siteHeader {
   position: fixed;
   inset: 0 0 auto;
@@ -30,59 +32,19 @@
   gap: 2px;
 }
 
-/* The brand link. Bootstrap's .navbar-brand is not in the subset
-   (PERF-09/FE-21), so these two are its own. Keep this rule above
-   .navAction, which sets the box. */
+/* The brand link. Keep this rule above .navAction, which sets the box. */
 .brand {
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* A tab: the brand, the theme toggle and the menu button. Relative with a
-   z-index so the tabs stay above the open menu panel (.siteNavigation, a
-   fixed sibling) and the menu button stays clickable. */
+/* A tab (.c-tab): relative with a z-index so the tabs stay above the open
+   menu panel (.siteNavigation, a fixed sibling) and the menu button stays
+   clickable; exactly --header-height tall. */
 .navAction {
   position: relative;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
   height: var(--header-height);
-  margin: 0;
-  padding: 0 var(--space-3);
-  border: 0;
-  background: var(--surface-color);
-  color: var(--text-color);
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.navAction:hover {
-  color: var(--text-color);
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-
-/* The theme and menu buttons hold only an icon: it dims on hover (DSG-27). */
-button.navAction {
-  cursor: pointer;
-}
-
-button.navAction:hover svg {
-  opacity: 0.7;
-}
-
-/* Header controls are native buttons and links (FE-02/DSG-02) with a
-   visible keyboard outline. Inset: an outward outline would slide under the page
-   frame (--z-frame) along the top edge. */
-.navAction:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: -4px;
 }
 
 .themeToggle svg {
@@ -93,7 +55,7 @@ button.navAction:hover svg {
 .menuButton svg {
   width: var(--space-5);
   height: var(--space-5);
-  fill: var(--text-color);
+  fill: currentColor;
 }
 
 /* The right group: language switcher, theme toggle, menu button. */
@@ -106,8 +68,9 @@ button.navAction:hover svg {
   margin-left: auto;
 }
 
-/* The navigation: a full-screen panel that slides down from the top. Hidden (and so out of the tab order) until the menu button opens it;
-   it keeps its visibility until the slide-up ends. */
+/* The navigation: a full-screen panel that slides down from the top. Hidden
+   (and so out of the tab order) until the menu button opens it; it keeps its
+   visibility until the slide-up ends. */
 .siteNavigation {
   position: fixed;
   inset: 0;
@@ -138,45 +101,15 @@ button.navAction:hover svg {
     visibility 0s;
 }
 
+/* The bottom padding keeps the last link clear of the colophon. */
 .menuList {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-3);
-  margin: 0;
-  /* The bottom padding keeps the last link clear of the colophon. */
   padding: 18vh calc(var(--frame-size) + var(--space-4)) 9rem;
-}
-
-.menuItem {
-  display: flex;
 }
 
 .navLink {
   display: inline-block;
   padding: var(--space-1) 0;
-  color: var(--text-color);
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1.1;
-  text-decoration: none;
-}
-
-/* Hover and the current page: the same 2px underline, never colour alone. */
-.navLink:hover,
-.navLink[aria-current="page"] {
-  color: var(--text-color);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
-}
-
-.siteNavigation a:focus-visible,
-.menuFooter a:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 4px;
 }
 
 /* The colophon: the foot of the open panel, profiles first, then privacy
@@ -190,9 +123,7 @@ button.navAction:hover svg {
   padding: var(--space-3) calc(var(--frame-size) + var(--space-4))
     calc(var(--frame-size) + var(--space-3));
   background: var(--surface-color);
-  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-synthesis: none;
   visibility: hidden;
 }
 
@@ -207,8 +138,6 @@ button.navAction:hover svg {
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .footerSocial a,
@@ -219,13 +148,6 @@ button.navAction:hover svg {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   padding: 0 var(--space-1);
-  text-decoration: none;
-}
-
-.footerSocial a:hover,
-.colophon a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
 }
 
 .colophon {
@@ -247,10 +169,8 @@ button.navAction:hover svg {
   }
 }
 
-/* From 992px the panel keeps the full-screen menu (owner decision
-   2026-10-01: the hamburger menu at every width, as before the redesign;
-   the desktop row of tabs was dropped). The links start a third of the way
-   across, the colophon spans the foot of the panel. */
+/* From 992px the links start a third of the way across, the colophon spans
+   the foot of the panel. */
 @media (min-width: 992px) {
   .menuList {
     padding: 12vh calc(var(--frame-size) + var(--space-4)) 9rem 33.3333%;

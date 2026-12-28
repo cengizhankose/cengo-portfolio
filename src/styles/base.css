@@ -27,7 +27,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Lists the site draws are unmarked and flush (Bootstrap's .list-unstyled
+   is not compiled any more); a list that wants markers sets its own. */
 ul {
+  padding-left: 0;
   list-style: none;
 }
 

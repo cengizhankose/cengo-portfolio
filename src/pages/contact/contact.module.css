@@ -1,82 +1,48 @@
-.contactForm :global(.form-control) {
-  padding: 1.375rem 0.75rem;
-  line-height: 1.5;
-  color: var(--text-color);
-  background-color: var(--bg-color);
-  border-radius: 0;
-  border: 1px solid var(--text-color);
+/* Contact page: layout only. Fields, labels, the select arrow, the submit
+   button, the result alert and the sending bar are the cengo design
+   system's (.c-field, .c-input, .c-btn, .c-alert, .c-progress). */
+
+/* The fields stack with one gap; name and email share a row from 992px. */
+.contactForm {
+  display: grid;
+  gap: var(--space-3);
 }
 
-/* Spacing comes from the mb-3 field wrappers (DSG-04, DSG-34). */
-.contactForm input:global(.form-control) {
-  height: calc(2.5em + 0.75rem + 2px);
+.fieldRow {
+  display: grid;
+  gap: var(--space-3);
 }
 
-/* Project type select (MKT-10). .form-control turns the native look off, so
-   the arrow is drawn here from two gradients in the text colour: it follows
-   the theme and needs no image. The height matches the inputs above. */
-.contactForm select.contactSelect {
-  height: calc(2.5em + 0.75rem + 2px);
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-right: 2.5rem;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--text-color) 50%),
-    linear-gradient(135deg, var(--text-color) 50%, transparent 50%);
-  background-position:
-    calc(100% - 1.375rem) 50%,
-    calc(100% - 1rem) 50%;
-  background-size: 0.375rem 0.375rem;
-  background-repeat: no-repeat;
-  cursor: pointer;
+@media (min-width: 992px) {
+  .fieldRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.submit {
+  justify-self: start;
 }
 
 /* The promise and the three steps above the form (MKT-10), and the direct
    ways in beside it (MKT-12). The padding lines the first text row up with
    the heading of the left column. */
 .contactIntro {
-  padding-top: 1.5rem;
+  padding-top: var(--space-4);
 }
 
 .contactIntro ol {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-4);
+  padding-left: var(--space-4);
 }
 
 .contactWays p {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-3);
 }
 
-/* Visible labels and example-only placeholders (DSG-04). --text-muted is the
-   theme token from src/styles/tokens.css (>= 4.5:1 on the page background). */
-.contactForm :global(.form-label) {
-  color: var(--text-color);
-  font-weight: 500;
-}
-
-.contactForm :global(.form-control)::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
-}
-
-/* Focus (DSG-13): Bootstrap's .form-control:focus switches colour and
-   background to --bs-body-*, so both are pinned to the theme here. The ring
-   is the text colour, >= 3:1 on the background in both themes. */
-.contactForm :global(.form-control):focus {
-  color: var(--text-color);
-  background-color: var(--bg-color);
-  border-color: var(--text-color);
-  box-shadow: none;
-}
-
-.contactForm :global(.form-control):focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 2px;
-}
-
-/* The result alert takes focus after a send (FE-15): same ring as the form. */
-.resultAlert:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 2px;
+/* The alert has no icon: text, then the close button. */
+.resultAlert {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: var(--space-4);
 }
 
 /* Honeypot (SEC-24): kept in the layout for bots, off screen for people. */
@@ -88,52 +54,16 @@
   overflow: hidden;
 }
 
+/* The sending bar sits over the top edge of the page frame. */
 .loadingBar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 10px;
+  inset: 0 0 auto;
   z-index: var(--z-progress);
-  background: var(--text-color);
-  transform: translateX(100%);
-  animation: shift-rightwards 1s ease-in-out infinite;
-  animation-delay: 0.3s;
-}
-
-/* Reduced motion (DSG-07, FE-06): a still, full-width bar instead of the
-   sliding one. "Sending…" on the button already says what is happening. */
-@media (prefers-reduced-motion: reduce) {
-  .loadingBar {
-    animation: none;
-    transform: none;
-    opacity: 0.6;
-  }
-}
-
-@keyframes shift-rightwards {
-  0% {
-    transform: translateX(-100%);
-  }
-  40% {
-    transform: translateX(0%);
-  }
-  60% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* The privacy notice under the submit button (SEC-25, ANL-04). */
 .privacyNote {
-  margin: 1rem 0 0;
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--text-muted);
-}
-
-.privacyNote a {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }

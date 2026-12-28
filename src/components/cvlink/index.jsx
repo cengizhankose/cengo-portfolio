@@ -37,7 +37,7 @@ export function CvLink({ link, location, primary = false }) {
       hrefLang={link.language}
       type="application/pdf"
       data-track="cv"
-      className={primary ? styles.primary : styles.secondary}
+      className={primary ? `c-link ${styles.primary}` : "c-link c-link--quiet"}
       onClick={() =>
         track("cv_downloaded", { cv_language: link.language, location })
       }
@@ -55,7 +55,7 @@ export function CvLinks({ location = LOCATIONS.ABOUT, links }) {
   const ordered = orderedCvLinks(links ?? content.cv.links, uiLocale);
   if (ordered.length === 0) return null;
   return (
-    <ul className={`${styles.cvLinks} list-unstyled`}>
+    <ul className={styles.cvLinks}>
       {ordered.map((link, index) => (
         <li key={link.language}>
           <CvLink link={link} location={location} primary={index === 0} />

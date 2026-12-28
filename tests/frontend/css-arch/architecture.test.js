@@ -5,6 +5,7 @@
 // `!important` outside base.css, no catch-all transition, and the guarantee
 // that every `styles.x` in a component names a class its CSS Module defines
 // (a missing one would print `class="undefined"` and style nothing).
+import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -18,7 +19,11 @@ const filesUnder = (dir) =>
     return entry.isDirectory() ? filesUnder(path) : [path];
   });
 const SRC = filesUnder("src");
-const CSS = SRC.filter((file) => /\.s?css$/.test(file));
+// The site's own stylesheets: the vendored design system (src/styles/cengo,
+// never edited here, guarded by its check.mjs) is not part of these checks.
+const CSS = SRC.filter((file) => /\.s?css$/.test(file)).filter(
+  (file) => !file.startsWith("src/styles/cengo/"),
+);
 const MODULES = CSS.filter((file) => file.endsWith(".module.css"));
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -39,18 +44,17 @@ describe("tokens (FE-20 step 1, DSG-32 step 1)", () => {
     new RegExp(`${name}:\\s*([^;]+);`).exec(block)?.[1].trim();
 
   it("holds colour, layer, spacing, motion and cursor tokens in both themes", () => {
-    for (const name of [
-      "--bg-color",
-      "--surface-color",
-      "--text-color",
-      "--text-muted",
-    ]) {
+    // The literals the theme script and the contrast tests read change
+    // with the theme; --text-color is an alias of the system's --c-text,
+    // which follows data-theme by itself.
+    for (const name of ["--bg-color", "--surface-color", "--text-muted"]) {
       expect(value(dark, name), `dark ${name}`).toBeDefined();
       expect(value(light, name), `light ${name}`).toBeDefined();
     }
-    // FE-01: the hairline is derived from the two theme colours, so one
-    // declaration on :root follows data-theme.
-    expect(value(dark, "--border-color")).toMatch(/^color-mix\(/);
+    expect(value(dark, "--text-color")).toBe("var(--c-text)");
+    // FE-01: the hairline is the system's --c-line (18% text over page),
+    // one declaration that follows data-theme.
+    expect(value(dark, "--border-color")).toBe("var(--c-line)");
     for (const name of [
       "--border-color",
       "--cursor-ring-color",
@@ -90,14 +94,33 @@ describe("tokens (FE-20 step 1, DSG-32 step 1)", () => {
 });
 
 describe("cascade layers (FE-20 step 2)", () => {
-  it("declares the order vendor, tokens, base in layers.css and index.css", () => {
+  it("declares the order vendor, tokens, base, cengo in layers.css and index.css", () => {
     expect(read("src/styles/layers.css")).toMatch(
-      /@layer vendor, tokens, base;/,
+      /@layer vendor, tokens, base, cengo;/,
     );
     const index = read("src/index.css");
-    expect(index).toMatch(/@layer vendor, tokens, base;/);
+    expect(index).toMatch(/@layer vendor, tokens, base, cengo;/);
     expect(index).toMatch(/@import "\.\/styles\/tokens\.css" layer\(tokens\);/);
     expect(index).toMatch(/@import "\.\/styles\/base\.css" layer\(base\);/);
+  });
+
+  it("imports the design system's parts after tokens and base, unlayered (they name their cengo.* layers)", () => {
+    const index = read("src/index.css");
+    const parts = [
+      ...index.matchAll(/@import "\.\/styles\/cengo\/parts\/([\w-]+)\.css";/g),
+    ].map((m) => m[1]);
+    expect(parts[0]).toBe("tokens");
+    expect(parts).toEqual(
+      expect.arrayContaining(["text", "button", "form", "feedback", "nav"]),
+    );
+    expect(index.indexOf("cengo/parts")).toBeGreaterThan(
+      index.indexOf("styles/base.css"),
+    );
+    for (const part of parts) {
+      expect(read(`src/styles/cengo/parts/${part}.css`)).toMatch(
+        /@layer cengo\.tokens, cengo\.base, cengo\.components;/,
+      );
+    }
   });
 
   it("imports layers.css first, ahead of the Bootstrap subset", () => {
@@ -117,10 +140,14 @@ describe("cascade layers (FE-20 step 2)", () => {
     expect(
       scss.match(/@import "bootstrap\/scss\/(root|reboot|utilities\/api)"/g),
     ).toHaveLength(3);
-    // every component and utility import is inside the layer block
+    // every remaining import is inside the layer block
     const layered = scss.slice(scss.indexOf("@layer vendor {"));
-    for (const name of ["root", "reboot", "grid", "buttons", "utilities/api"]) {
+    for (const name of ["root", "reboot", "grid", "utilities/api"]) {
       expect(layered).toContain(`@import "bootstrap/scss/${name}"`);
+    }
+    // the modules the design system replaces are not compiled
+    for (const name of ["buttons", "alert", "close", "tables", "type"]) {
+      expect(scss).not.toContain(`@import "bootstrap/scss/${name}"`);
     }
   });
 
@@ -264,6 +291,18 @@ describe("CSS Module usage (FE-20 step 8)", () => {
       /^import "[^"]+\.s?css";/m.test(read(file)),
     ).filter((file) => !allowed.has(file));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("vendored design system (src/styles/cengo)", () => {
+  it("matches its manifest: changes belong in the cengo-design-system repo", () => {
+    const check = spawnSync(
+      process.execPath,
+      [join(ROOT, "src/styles/cengo/check.mjs")],
+      { encoding: "utf8" },
+    );
+    expect(check.stderr).toBe("");
+    expect(check.status).toBe(0);
   });
 });
 

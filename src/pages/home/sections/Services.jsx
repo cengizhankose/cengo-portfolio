@@ -16,13 +16,13 @@ export function Services() {
       aria-labelledby="home-services-title"
     >
       <Container>
-        <h2 className="h3 py-4" id="home-services-title">
+        <h2 className="c-title py-4" id="home-services-title">
           {t("home.servicesTitle")}
         </h2>
-        <ul className={`${styles.serviceGrid} list-unstyled`}>
+        <ul className={styles.serviceGrid}>
           {services.map((service) => (
-            <li key={service.id} className={styles.service}>
-              <h3 className={`h5 ${styles.serviceTitle}`}>{service.title}</h3>
+            <li key={service.id} className="c-card">
+              <h3 className="c-card__title">{service.title}</h3>
               <p className={styles.serviceOutcome}>{service.outcome}</p>
               <ServiceLinks service={service} />
             </li>

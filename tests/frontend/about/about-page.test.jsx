@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { getContent } from "../../../src/content/index.js";
 import { About } from "../../../src/pages/about";
 import aboutStyles from "../../../src/pages/about/about.module.css";
+import { systemRule } from "../css/support.js";
 
 const { services, skills } = getContent("en");
 
@@ -70,15 +71,22 @@ describe("About heading outline (SEO-13, FE-27, MKT-15)", () => {
     expect(document.body.textContent).not.toMatch(/Timline|abit about|my self/);
   });
 
-  it("keeps the previous visual sizes through the h3 / h5 classes", () => {
+  it("sizes the headings with the design system's title classes, largest first", () => {
     renderAbout();
 
+    expect(document.querySelector("h1")).toHaveClass("c-hero");
     for (const heading of document.querySelectorAll("h2")) {
-      expect(heading).toHaveClass("h3");
+      expect(heading).toHaveClass("c-title");
     }
     for (const heading of document.querySelectorAll(".service_ h3")) {
-      expect(heading).toHaveClass("h5", aboutStyles.serviceTitle);
+      expect(heading).toHaveClass("c-heading", aboutStyles.serviceTitle);
     }
+    // The visual order follows the outline: h1 > h2 > h3.
+    expect(systemRule("text", ".c-hero")["font-size"]).toBe("var(--c-fs-2xl)");
+    expect(systemRule("text", ".c-title")["font-size"]).toBe("var(--c-fs-xl)");
+    expect(systemRule("text", ".c-heading")["font-size"]).toBe(
+      "var(--c-fs-lg)",
+    );
   });
 
   it("lists the skills as five named groups of chips, none of them a heading", () => {
@@ -92,8 +100,9 @@ describe("About heading outline (SEO-13, FE-27, MKT-15)", () => {
         (li) => li.querySelector(`.${aboutStyles.skillGroupName}`).textContent,
       ),
     ).toEqual(skills.map((group) => group.name));
+    // The chips are the design system's badges.
     expect(
-      [...document.querySelectorAll(`.${aboutStyles.skillChip}`)].map(
+      [...document.querySelectorAll(".skill-groups li.c-badge")].map(
         (li) => li.textContent,
       ),
     ).toEqual(skills.flatMap((group) => group.items));
@@ -139,11 +148,10 @@ describe("About grid and attributes (SEO-20, DSG-34, FE-28)", () => {
     expect(services.parentElement).toHaveClass("col-lg-5");
   });
 
-  it("uses the Bootstrap 5 names for the divider alignment", () => {
+  it("uses no Bootstrap 4 names on the divider", () => {
     renderAbout();
 
     const divider = document.querySelector("hr.section-rule");
-    expect(divider).toHaveClass("ms-0", "text-start");
     expect(divider).not.toHaveClass("ml-0");
     expect(divider).not.toHaveClass("text-left");
   });

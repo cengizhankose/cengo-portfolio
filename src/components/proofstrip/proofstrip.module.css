@@ -1,8 +1,9 @@
-/* ProofStrip (MKT-04). Colours come from the theme tokens, so both themes
-   read the same; --text-muted is the AA-checked secondary text colour. */
+/* ProofStrip (MKT-04): layout and the labels. Links are .c-link,
+   references the design system's quote (.c-quote). --text-muted is the
+   AA-checked secondary text colour. */
 .proofstrip {
   display: grid;
-  gap: 2rem;
+  gap: var(--space-5);
 }
 
 .proofCompact {
@@ -13,12 +14,11 @@
   margin: 0 0 0.75rem;
   color: var(--text-muted);
   font-size: var(--fs-base);
-  font-weight: 400;
   letter-spacing: 0.04em;
 }
 
 .proofCompact .proofLabel {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
   font-size: var(--fs-sm);
 }
 
@@ -26,9 +26,8 @@
 .proofCompanies {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.75rem;
+  gap: var(--space-1) 1.75rem;
   margin: 0;
-  padding: 0;
   font-family: var(--font-display);
   font-synthesis: none;
   font-size: var(--fs-md);
@@ -43,66 +42,33 @@
   display: grid;
   gap: 0.75rem;
   margin: 0;
-  padding: 0;
 }
 
 .proofAwards li {
-  padding-left: 1rem;
+  padding-left: var(--space-3);
   border-left: 2px solid var(--text-color);
   line-height: 1.45;
 }
 
 .proofCompact .proofAwards {
-  gap: 0.5rem;
+  gap: var(--space-2);
   font-size: var(--fs-sm);
 }
 
-.proofstrip a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.proofstrip a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.proofstrip a:focus-visible {
-  outline: 2px solid currentcolor;
-  outline-offset: 3px;
-}
-
 .proofMore {
-  margin: 1rem 0 0;
+  margin: var(--space-3) 0 0;
 }
 
 .proofTestimonials {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-4);
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
 }
 
-.proofTestimonial {
-  margin: 0;
-}
-
-.proofTestimonial blockquote {
-  margin: 0 0 0.75rem;
-  padding: 0;
-}
-
-.proofTestimonial blockquote p {
-  margin: 0;
-}
-
-.proofTestimonial figcaption {
+.proofTestimonials figcaption {
   display: grid;
-  font-size: var(--fs-sm);
 }
 
 .proofTestimonialName {
   font-weight: 700;
-}
-
-.proofTestimonialRole {
-  color: var(--text-muted);
 }

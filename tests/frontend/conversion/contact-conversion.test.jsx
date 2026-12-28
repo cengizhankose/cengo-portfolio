@@ -203,7 +203,8 @@ describe.each([
       await user.click(submit());
 
       const alert = await screen.findByRole("alert");
-      expect(alert).toHaveClass("alert-success");
+      expect(alert).toHaveClass("c-alert");
+      expect(alert).toHaveAttribute("data-tone", "ok");
       expect(alert.textContent).toBe(
         t("contact.success", { time: contact.responseTime }).replace(
           "{latestPost}",
@@ -216,7 +217,7 @@ describe.each([
         name: t("contact.latestPost"),
       });
       expect(link).toHaveAttribute("href", blogHref);
-      expect(link).toHaveClass("alert-link");
+      expect(link).toHaveClass("c-link");
       expect(
         ["name", "email", "message", "project_type"].map(
           (n) => typeOf(n).value,
@@ -285,7 +286,10 @@ describe.each([
 
         await user.click(submit());
 
-        expect(await screen.findByRole("alert")).toHaveClass("alert-danger");
+        expect(await screen.findByRole("alert")).toHaveAttribute(
+          "data-tone",
+          "bad",
+        );
         expect(events("contact_form_submitted")).toEqual([
           [
             "contact_form_submitted",
@@ -377,7 +381,10 @@ describe.each([
 
       await user.click(submit());
 
-      expect(await screen.findByRole("alert")).toHaveClass("alert-success");
+      expect(await screen.findByRole("alert")).toHaveAttribute(
+        "data-tone",
+        "ok",
+      );
       expect(emailjs.send).not.toHaveBeenCalled();
       expect(events("contact_form_submitted")).toHaveLength(0);
     });

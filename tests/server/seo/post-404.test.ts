@@ -92,7 +92,8 @@ describe("published posts in their own language -> 200", () => {
     expect(html).not.toContain("noindex");
     // SEO-01: the article is in the raw HTML, so #root is no longer empty.
     expect(html).not.toContain('<div id="root"></div>');
-    expect(html).toContain('<h1 class="blog-post-title-full">');
+    // The article's h1 (it also carries the design system's .c-hero).
+    expect(html).toMatch(/<h1 class="blog-post-title-full(?: [^"]*)?">/);
   });
 
   test("HEAD and If-None-Match work on a checked post", async () => {

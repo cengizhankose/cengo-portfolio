@@ -13,12 +13,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getContent } from "../../../src/content/index.js";
 import { ROOT, read, rule } from "./support.js";
-import { GLOBAL_CSS } from "../css-arch/global-css.js";
+import { BASE_CSS, GLOBAL_CSS } from "../css-arch/global-css.js";
+import { declared, systemRule } from "../css/support.js";
 
 const HOME = read("src/pages/home/home.module.css");
 const CURSOR = read("src/components/Cursor.module.css");
 const INDEX = GLOBAL_CSS;
-const CONTACT = read("src/pages/contact/contact.module.css");
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
 const seconds = (value) =>
@@ -119,23 +119,70 @@ describe("rotating line (PERF-12 rotator, DSG-07 timing)", () => {
   });
 
   it("no longer animates every property of the CTA buttons (W3 handoff)", () => {
-    const button = rule(
-      read("src/components/actionbutton/button.module.css"),
-      ".button",
-    );
-    expect(button).not.toHaveProperty("transition");
-    expect(button["transition-property"]).toBe(
-      "box-shadow, color, background-color, border-color",
+    // The CTA is the design system's .c-btn (the site's button module is
+    // gone). It names what it transitions, never `all`, so the focus
+    // outline does not animate (DSG-13, DSG-25).
+    expect(read("src/pages/home/index.jsx")).toMatch(/className="c-btn\b/);
+    const button = systemRule("button", ".c-btn");
+    expect(button.transition).toBe("color var(--c-slow) var(--c-ease)");
+    expect(button).not.toHaveProperty("transition-property");
+    expect(systemRule("button", ".c-btn::before").transition).toBe(
+      "transform var(--c-slow) var(--c-ease)",
     );
   });
 });
 
 describe("contact loading bar under reduced motion (DSG-07 criterion 4)", () => {
   it("stands still, full width", () => {
-    expect(rule(CONTACT, ".loadingBar", REDUCE)).toMatchObject({
-      animation: "none",
-      transform: "none",
+    // The bar is the system's indeterminate .c-progress: a 35% segment that
+    // slides. Stopped where it starts it would read as progress, so the
+    // system draws a still, full bar instead.
+    expect(read("src/pages/contact/index.jsx")).toContain(
+      "className={`c-progress ${styles.loadingBar}`}",
+    );
+    expect(systemRule("feedback", ".c-progress:indeterminate")).toMatchObject({
+      background: expect.stringContaining("35% 100%"),
+      animation: expect.stringMatching(/^c-slide .* infinite$/),
     });
+    const still = declared(
+      read("src/styles/cengo/parts/feedback.css").replace(
+        /@layer [^{};]+;/g,
+        "",
+      ),
+      ".c-progress:indeterminate",
+      ["@layer cengo.components", `@media ${REDUCE}`],
+    );
+    expect(still).toMatchObject({
+      animation: "none",
+      background: "var(--c-accent)",
+    });
+    expect(still).not.toHaveProperty("transform");
+  });
+});
+
+describe("reduced motion stops the system's loops (FE-06, DSG-07)", () => {
+  // base.css sits in `@layer base`, before `cengo`: an !important
+  // declaration of an earlier layer wins over every declaration of a later
+  // one, so the block below also stops the design system's animations.
+  it("finishes every animation at once in base.css, with !important, before the cengo layer", () => {
+    expect(rule(BASE_CSS, "*, *::before, *::after", REDUCE)).toMatchObject({
+      "animation-delay": "0s !important",
+      "animation-duration": "0.01ms !important",
+      "animation-iteration-count": "1 !important",
+    });
+    const order = /@layer ([^;{]+);/.exec(
+      read("src/styles/layers.css").replace(/\/\*[\s\S]*?\*\//g, ""),
+    )[1];
+    const layers = order.split(",").map((name) => name.trim());
+    expect(layers.indexOf("base")).toBeGreaterThan(-1);
+    expect(layers.indexOf("base")).toBeLessThan(layers.indexOf("cengo"));
+  });
+
+  it("covers the blog skeleton, the system's one infinite loop the site shows", () => {
+    expect(read("src/pages/blog/Skeleton.jsx")).toContain("c-skeleton");
+    expect(systemRule("feedback", ".c-skeleton").animation).toMatch(
+      /^c-pulse .* infinite$/,
+    );
   });
 });
 
@@ -194,8 +241,17 @@ describe("cursor ring styles (DSG-21, FE-07, PERF-11)", () => {
       "--z-cursor": "1070",
     });
 
+    // The site's tokens alias the design system's --c-* values: resolve
+    // them through the vendored tokens, per theme, as <html> computes them.
+    const system = (selector) => systemRule("tokens", selector, "cengo.tokens");
+    const darkTokens = { ...system(":root"), ...root };
+    const lightTokens = {
+      ...darkTokens,
+      ...system('[data-theme="light"]'),
+      ...light,
+    };
     const resolve = (tokens, name) => {
-      const value = tokens[name] ?? root[name];
+      const value = tokens[name];
       const ref = /^var\((--[a-z0-9-]+)\)$/.exec(value);
       return ref ? resolve(tokens, ref[1]) : value;
     };
@@ -219,14 +275,14 @@ describe("cursor ring styles (DSG-21, FE-07, PERF-11)", () => {
     };
 
     const dark = {
-      ring: resolve(root, "--cursor-ring-color"),
-      hover: resolve(root, "--cursor-ring-hover-color"),
-      bg: resolve(root, "--bg-color"),
+      ring: resolve(darkTokens, "--cursor-ring-color"),
+      hover: resolve(darkTokens, "--cursor-ring-hover-color"),
+      bg: resolve(darkTokens, "--bg-color"),
     };
     const lightTheme = {
-      ring: resolve(light, "--cursor-ring-color"),
-      hover: resolve(light, "--cursor-ring-hover-color"),
-      bg: resolve(light, "--bg-color"),
+      ring: resolve(lightTokens, "--cursor-ring-color"),
+      hover: resolve(lightTokens, "--cursor-ring-hover-color"),
+      bg: resolve(lightTokens, "--bg-color"),
     };
     expect(dark).toEqual({ ring: "#a3a3a3", hover: "#fff", bg: "#0c0c0c" });
     expect(lightTheme).toEqual({

@@ -1,5 +1,6 @@
-/* Privacy page (SEC-25, ANL-04). The note under the contact form is in
-   src/pages/contact/contact.module.css. */
+/* Privacy page (SEC-25, ANL-04): layout only; titles and the lead are the
+   design system's (.c-title, .c-heading, .c-lead). The note under the
+   contact form is in src/pages/contact/contact.module.css. */
 .section {
   margin-bottom: calc(3rem + 5.128vw);
 }
@@ -22,9 +23,9 @@
 }
 
 .processors > li + li {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: solid 1px color-mix(in srgb, var(--text-color) 20%, transparent);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
 }
 
 .facts {
@@ -32,7 +33,7 @@
 }
 
 .facts dt {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-muted);
@@ -40,9 +41,4 @@
 
 .facts dd {
   margin: 0;
-}
-
-.page a {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }

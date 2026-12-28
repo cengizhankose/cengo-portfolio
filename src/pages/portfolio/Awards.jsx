@@ -39,11 +39,14 @@ export function Awards({ position }) {
       id={HACKATHON_ARCHIVE.hash}
       aria-labelledby="portfolio-awards-title"
     >
-      <h2 className={styles.sectionTitle} id="portfolio-awards-title">
+      <h2
+        className={`c-title ${styles.sectionTitle}`}
+        id="portfolio-awards-title"
+      >
         {t("portfolio.awards.title", { count: awards.length })}
       </h2>
       <p className={styles.sectionText}>{t("portfolio.awards.text")}</p>
-      <ol className={`${styles.awardGrid} list-unstyled`}>
+      <ol className={styles.awardGrid}>
         {shown.map((award) => (
           <AwardTile
             key={award.id}
@@ -125,10 +128,11 @@ export function AwardTile({ award, record, position }) {
         </p>
         {award.summary && <p className={styles.awardText}>{award.summary}</p>}
         {award.links?.length > 0 && (
-          <ul className={`${styles.awardLinks} list-unstyled`}>
+          <ul className={styles.awardLinks}>
             {award.links.map((link, index) => (
               <li key={link.url}>
                 <ExternalLink
+                  className="c-link"
                   href={link.url}
                   hrefLang={link.hreflang}
                   {...projectLinkProps(

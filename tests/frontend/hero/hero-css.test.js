@@ -8,6 +8,7 @@
 // .page-enter animates, routes.jsx leaves it off the landing page).
 import { describe, expect, it } from "vitest";
 import { allSelectors, declared, read } from "./support.js";
+import { systemRule } from "../css/support.js";
 
 const HOME = read("src/pages/home/home.module.css");
 const APP = read("src/app/App.module.css");
@@ -46,8 +47,20 @@ describe("photo box (DSG-11, FE-18, PERF-07)", () => {
     expect(declared(HOME, BOX)).toMatchObject({
       position: "relative",
       overflow: "hidden",
-      "background-color": "rgb(128 128 128 / 12%)",
+      "background-color": "var(--c-raise-2)",
     });
+    // The fill is the design system's raised grey: neutral and set apart
+    // from the page in both themes, so the empty box reads as a placeholder.
+    const dark = systemRule("tokens", ":root", "cengo.tokens");
+    const light = {
+      ...dark,
+      ...systemRule("tokens", '[data-theme="light"]', "cengo.tokens"),
+    };
+    for (const [name, tokens] of Object.entries({ dark, light })) {
+      const fill = tokens["--c-raise-2"];
+      expect(fill, name).toMatch(/^#([0-9a-f]{2})\1\1$/i);
+      expect(fill, name).not.toBe(tokens["--c-bg"]);
+    }
     // No mobile-breaking minimum at the base level (DSG-11 step 3).
     expect(declared(HOME, BOX)).not.toHaveProperty("min-height");
     expect(declared(HOME, BOX)).not.toHaveProperty("height");

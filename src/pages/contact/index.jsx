@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./contact.module.css";
 import { CvLinks } from "../../components/cvlink";
-import button from "../../components/actionbutton/button.module.css";
-import { Container, Row, Col, Alert } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
+import { VscClose } from "react-icons/vsc";
 import { Link, useSearchParams } from "react-router-dom";
 import { email, emailjs } from "../../content/shared.js";
 import {
@@ -87,8 +87,7 @@ const trackEmailClick = () =>
 // Renders a status message (contact.success / error / rateLimited):
 // `{emailMe}` becomes a mailto: link whose text is contact.emailMe and
 // `{latestPost}` a link to the blog whose text is contact.latestPost.
-// alert-link takes the alert's own text colour (the global link colour is the
-// page text colour, unreadable on the light alert background).
+// The links are .c-link inside the design system's alert (.c-alert).
 function StatusMessage({ text, emailText, postText, postTo }) {
   const parts = text.split(/(\{emailMe\}|\{latestPost\})/);
   return (
@@ -98,7 +97,7 @@ function StatusMessage({ text, emailText, postText, postTo }) {
           return (
             <a
               key={index}
-              className="alert-link"
+              className="c-link"
               href={`mailto:${email}`}
               onClick={trackEmailClick}
             >
@@ -108,7 +107,7 @@ function StatusMessage({ text, emailText, postText, postTo }) {
         }
         if (part === "{latestPost}") {
           return (
-            <Link key={index} className="alert-link" to={postTo}>
+            <Link key={index} className="c-link" to={postTo}>
               {postText}
             </Link>
           );
@@ -262,37 +261,46 @@ export const ContactUs = () => {
       <Container>
         <Row className="mb-5 mt-3">
           <Col lg="8">
-            <h1 className="display-4 mb-4">{t("contact.title")}</h1>
-            <hr className="section-rule my-4 ms-0 text-start" />
+            <h1 className="c-hero mb-4">{t("contact.title")}</h1>
+            <hr className="section-rule my-4" />
           </Col>
         </Row>
         <Row className="section-gap">
           <Col lg="12">
-            <Alert
-              ref={alertRef}
-              show={formData.show}
-              transition={false}
-              variant={formData.status === "success" ? "success" : "danger"}
-              className={`rounded-0 ${styles.resultAlert}`}
-              tabIndex={-1}
-              onClose={closeAlert}
-              closeLabel={t("contact.closeAlert")}
-              dismissible
-            >
-              <p className="my-0">
-                <StatusMessage
-                  text={t(`contact.${formData.status}`, {
-                    time: contact.responseTime,
-                  })}
-                  emailText={t("contact.emailMe")}
-                  postText={t("contact.latestPost")}
-                  postTo={lp("/blog")}
-                />
-              </p>
-            </Alert>
+            {/* The result (FE-15): the design system's alert, toned by the
+                outcome, focused after a send; its close button returns
+                focus to the form. */}
+            {formData.show && (
+              <div
+                ref={alertRef}
+                role="alert"
+                tabIndex={-1}
+                data-tone={formData.status === "success" ? "ok" : "bad"}
+                className={`c-alert ${styles.resultAlert}`}
+              >
+                <p>
+                  <StatusMessage
+                    text={t(`contact.${formData.status}`, {
+                      time: contact.responseTime,
+                    })}
+                    emailText={t("contact.emailMe")}
+                    postText={t("contact.latestPost")}
+                    postTo={lp("/blog")}
+                  />
+                </p>
+                <button
+                  type="button"
+                  className="c-icon c-icon--sm"
+                  aria-label={t("contact.closeAlert")}
+                  onClick={closeAlert}
+                >
+                  <VscClose aria-hidden="true" focusable="false" />
+                </button>
+              </div>
+            )}
           </Col>
           <Col lg="5" className="mb-5">
-            <h2 className="h3 py-4">{t("contact.reachMe")}</h2>
+            <h2 className="c-title py-4">{t("contact.reachMe")}</h2>
             {/* Low-friction ways in besides the form (MKT-12): the domain
                 address, a booking link once the owner has one, LinkedIn. */}
             {/* data-analytics-location: the LinkedIn and booking clicks are
@@ -304,13 +312,22 @@ export const ContactUs = () => {
             >
               <p>
                 <strong>{t("contact.emailLabel")}</strong>{" "}
-                <a href={`mailto:${email}`} onClick={trackEmailClick}>
+                <a
+                  className="c-link"
+                  href={`mailto:${email}`}
+                  onClick={trackEmailClick}
+                >
                   {email}
                 </a>
               </p>
               {booking && (
                 <p>
-                  <a href={booking} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="c-link"
+                    href={booking}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {t("contact.bookCall")} <span aria-hidden="true">→</span>
                     <span className="visually-hidden">
                       {" "}
@@ -321,6 +338,7 @@ export const ContactUs = () => {
               )}
               <p>
                 <a
+                  className="c-link"
                   href={LINKEDIN_URL}
                   target="_blank"
                   rel="me noopener noreferrer"
@@ -353,15 +371,15 @@ export const ContactUs = () => {
             <form
               onSubmit={handleSubmit}
               onFocus={handleFormFocus}
-              className={`${styles.contactForm} w-100`}
+              className={styles.contactForm}
             >
-              <Row>
-                <Col lg="6" className="mb-3">
-                  <label htmlFor="name" className="form-label">
+              <div className={styles.fieldRow}>
+                <div className="c-field">
+                  <label htmlFor="name" className="c-field__label">
                     {t("contact.form.name")}
                   </label>
                   <input
-                    className="form-control"
+                    className="c-input"
                     id="name"
                     name="name"
                     placeholder={t("contact.placeholder.name")}
@@ -371,13 +389,13 @@ export const ContactUs = () => {
                     required
                     onChange={handleChange}
                   />
-                </Col>
-                <Col lg="6" className="mb-3">
-                  <label htmlFor="email" className="form-label">
+                </div>
+                <div className="c-field">
+                  <label htmlFor="email" className="c-field__label">
                     {t("contact.form.email")}
                   </label>
                   <input
-                    className="form-control rounded-0"
+                    className="c-input"
                     id="email"
                     name="email"
                     placeholder={t("contact.placeholder.email")}
@@ -387,14 +405,14 @@ export const ContactUs = () => {
                     required
                     onChange={handleChange}
                   />
-                </Col>
-              </Row>
-              <div className="mb-3">
-                <label htmlFor="project_type" className="form-label">
+                </div>
+              </div>
+              <div className="c-field">
+                <label htmlFor="project_type" className="c-field__label">
                   {t("contact.form.projectType")}
                 </label>
                 <select
-                  className={`form-control ${styles.contactSelect}`}
+                  className="c-input"
                   id="project_type"
                   name="project_type"
                   autoComplete="off"
@@ -412,12 +430,12 @@ export const ContactUs = () => {
                   ))}
                 </select>
               </div>
-              <div className="mb-3">
-                <label htmlFor="message" className="form-label">
+              <div className="c-field">
+                <label htmlFor="message" className="c-field__label">
                   {t("contact.form.message")}
                 </label>
                 <textarea
-                  className="form-control rounded-0"
+                  className="c-input"
                   id="message"
                   name="message"
                   placeholder={t("contact.placeholder.message")}
@@ -446,7 +464,7 @@ export const ContactUs = () => {
               </div>
               <button
                 ref={submitRef}
-                className={`btn ${button.button}`}
+                className={`c-btn c-btn--primary c-btn--lg ${styles.submit}`}
                 type="submit"
                 disabled={formData.loading}
                 aria-busy={formData.loading}
@@ -458,13 +476,23 @@ export const ContactUs = () => {
                   in the page's language, with the link to the privacy page. */}
               <p className={styles.privacyNote} id={NOTE_ID}>
                 {t("privacy.formNote")}{" "}
-                <Link to={lp("/privacy")}>{t("privacy.formLink")}</Link>
+                <Link className="c-link" to={lp("/privacy")}>
+                  {t("privacy.formLink")}
+                </Link>
               </p>
             </form>
           </Col>
         </Row>
       </Container>
-      <div className={formData.loading ? styles.loadingBar : "d-none"}></div>
+      {/* The sending bar (the design system's indeterminate .c-progress),
+          fixed over the top of the frame; "Sending…" on the button says it
+          in words. */}
+      {formData.loading && (
+        <progress
+          className={`c-progress ${styles.loadingBar}`}
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 };

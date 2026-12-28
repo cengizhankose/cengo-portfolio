@@ -72,10 +72,10 @@ export const Portfolio = () => {
     <Container className="portfolio">
       <Row className="mb-5 mt-3">
         <Col lg="8">
-          <h1 className="display-4 mb-4">{t("portfolio.title")}</h1>
-          <hr className="section-rule my-4 ms-0 text-start" />
+          <h1 className="c-hero mb-4">{t("portfolio.title")}</h1>
+          <hr className="section-rule my-4" />
           {cases.length > 0 && (
-            <p className={styles.lead}>{t("portfolio.lead")}</p>
+            <p className={`c-lead ${styles.lead}`}>{t("portfolio.lead")}</p>
           )}
         </Col>
       </Row>
@@ -83,13 +83,15 @@ export const Portfolio = () => {
       {cases.length === 0 ? (
         <Row className="section-gap">
           <Col lg="8">
-            <p className={styles.lead}>{t("portfolio.empty")}</p>
-            <ul className={`${styles.emptyLinks} list-unstyled`}>
+            <p className={`c-lead ${styles.lead}`}>{t("portfolio.empty")}</p>
+            <ul className={styles.emptyLinks}>
               <li>
-                <Link to={lp("/blog")}>{t("portfolio.emptyBlog")}</Link>
+                <Link className="c-link" to={lp("/blog")}>
+                  {t("portfolio.emptyBlog")}
+                </Link>
               </li>
               <li>
-                <ExternalLink href={GITHUB.url} me>
+                <ExternalLink className="c-link" href={GITHUB.url} me>
                   {t("portfolio.emptyGithub")}
                 </ExternalLink>
               </li>
@@ -98,7 +100,7 @@ export const Portfolio = () => {
         </Row>
       ) : (
         <>
-          <ol className={`${styles.cases} list-unstyled section-gap`}>
+          <ol className={`${styles.cases} section-gap`}>
             {cases.map(({ project, text }, index) => (
               <li key={project.id}>
                 <ProjectCard
@@ -117,19 +119,20 @@ export const Portfolio = () => {
 
       {repos.length > 0 && (
         <section className="section-gap" aria-labelledby="portfolio-repos">
-          <h2 className={styles.sectionTitle} id="portfolio-repos">
+          <h2 className={`c-title ${styles.sectionTitle}`} id="portfolio-repos">
             {t("portfolio.repos.title")}
           </h2>
-          <ul className={`${styles.repoList} list-unstyled`}>
+          <ul className={styles.repoList}>
             {repos.map(({ repo, text }, index) => (
-              <li key={repo.id} className="repo-list__item">
-                <ExternalLink
-                  href={repo.href}
-                  className={styles.repoName}
-                  {...projectLinkProps(repo.id, "repo", repoPosition(index))}
-                >
-                  {text.name}
-                </ExternalLink>
+              <li key={repo.id} className="c-card repo-list__item">
+                <p className="c-card__title">
+                  <ExternalLink
+                    href={repo.href}
+                    {...projectLinkProps(repo.id, "repo", repoPosition(index))}
+                  >
+                    {text.name}
+                  </ExternalLink>
+                </p>
                 <p className={styles.repoWhat}>{text.what}</p>
                 {text.learned && (
                   <p className={styles.repoLearned}>
@@ -144,6 +147,7 @@ export const Portfolio = () => {
           </ul>
           <p className={styles.repoAll}>
             <ExternalLink
+              className="c-link"
               href={GITHUB.url}
               me
               data-analytics-location="portfolio"
@@ -156,8 +160,8 @@ export const Portfolio = () => {
       )}
 
       <section className={styles.cta}>
-        <p>{t("portfolio.contact.text")}</p>
-        <Link to={lp("/contact")} className={styles.ctaLink}>
+        <p className="c-heading">{t("portfolio.contact.text")}</p>
+        <Link to={lp("/contact")} className={`c-link ${styles.ctaLink}`}>
           {t("portfolio.contact.cta")}
           <span aria-hidden="true"> →</span>
         </Link>

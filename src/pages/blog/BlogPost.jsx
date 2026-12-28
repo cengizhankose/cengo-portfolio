@@ -129,7 +129,7 @@ function BlogPostPage() {
 
   return (
     <div className="blog-post-container" lang={uiLocale}>
-      <Link to={blogPath} className="blog-back">
+      <Link to={blogPath} className="blog-back c-link c-link--quiet">
         <span aria-hidden="true">←</span> {t("post.backToBlog")}
       </Link>
       <article className="blog-post" lang={lang}>
@@ -143,10 +143,10 @@ function BlogPostPage() {
             className="blog-post-cover"
           />
         )}
-        <h1 className="blog-post-title-full">{post.title}</h1>
+        <h1 className="blog-post-title-full c-hero">{post.title}</h1>
         <p className="blog-post-byline">
           {translate(lang, "post.byline.by")}{" "}
-          <Link to={aboutPath} rel="author">
+          <Link className="c-link" to={aboutPath} rel="author">
             {AUTHOR.name}
           </Link>{" "}
           {translate(lang, "post.byline.with")}

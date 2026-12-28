@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 import { BASE_CSS, TOKENS_CSS } from "../css-arch/global-css.js";
+import { systemRule } from "../css/support.js";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (file) => readFileSync(`${ROOT}${file}`, "utf8");
@@ -35,18 +36,26 @@ function declarations(css, selector) {
   return null;
 }
 
+// The header controls are the design system's header tabs (.c-tab) and its
+// menu links (.c-nav); their rings are the system's rules. --c-text is the
+// site's --text-color in both themes (tests/frontend/identity/header-css).
 describe("header focus styles (DSG-02, DSG-03, FE-02)", () => {
   const css = read("src/header/header.module.css");
+  const header = read("src/header/index.jsx");
 
   it("draws a 2px solid focus-visible ring on header controls", () => {
-    expect(declarations(css, ".navAction:focus-visible")).toMatchObject({
-      outline: "2px solid var(--text-color)",
+    expect(header.match(/className=\{`c-tab /g)).toHaveLength(3);
+    // Inset: an outward outline would slide under the page frame.
+    expect(systemRule("nav", ".c-tab:focus-visible")).toEqual({
+      outline: "2px solid var(--c-text)",
+      "outline-offset": "-4px",
     });
   });
 
   it("uses the same ring on the menu and social strip links", () => {
-    expect(declarations(css, ".siteNavigation a:focus-visible")).toMatchObject({
-      outline: "2px solid var(--text-color)",
+    expect(header).toMatch(/<ul className=\{`c-nav /);
+    expect(systemRule("nav", ".c-nav a:focus-visible")).toMatchObject({
+      outline: "2px solid var(--c-text)",
     });
     expect(
       declarations(
@@ -71,14 +80,15 @@ describe("header focus styles (DSG-02, DSG-03, FE-02)", () => {
   });
 
   it("gives button controls a pointer and centres the theme icon", () => {
-    expect(declarations(css, "button.navAction")).toMatchObject({
-      cursor: "pointer",
-    });
-    // FE-01: every header tab is an inline-flex box that centres its content.
-    expect(declarations(css, ".navAction")).toMatchObject({
+    // FE-01: every header tab is an inline-flex box that centres its
+    // content, with a pointer (the theme toggle and menu button are tabs).
+    expect(systemRule("nav", ".c-tab")).toMatchObject({
       display: "inline-flex",
       "align-items": "center",
+      "justify-content": "center",
+      cursor: "pointer",
     });
+    expect(declarations(css, ".navAction")).not.toHaveProperty("display");
   });
 });
 

@@ -106,7 +106,8 @@ describe("site data blocked (real @emailjs/browser)", () => {
     await user.click(submitButton());
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveClass("alert-danger");
+    expect(alert).toHaveClass("c-alert");
+    expect(alert).toHaveAttribute("data-tone", "bad");
     expect(alert).toHaveTextContent(
       "Your message couldn’t be sent. Please try again or email me directly.",
     );
@@ -135,7 +136,10 @@ describe("site data blocked (real @emailjs/browser)", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(consoleError).toHaveBeenCalledTimes(2));
-    expect(await screen.findByRole("alert")).toHaveClass("alert-danger");
+    expect(await screen.findByRole("alert")).toHaveAttribute(
+      "data-tone",
+      "bad",
+    );
     expect(values()).toEqual([TYPED.name, TYPED.email, TYPED.message]);
   });
 });

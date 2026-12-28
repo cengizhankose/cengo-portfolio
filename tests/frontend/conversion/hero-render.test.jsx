@@ -7,7 +7,11 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import home from "../../../src/pages/home/home.module.css";
-import buttonStyles from "../../../src/components/actionbutton/button.module.css";
+
+// The hero's button and evidence link are the design system's .c-btn and
+// .c-link (src/styles/cengo/parts).
+const EVIDENCE = '#home a.c-link[href$="/portfolio"]';
+const evidence = () => document.querySelector(EVIDENCE);
 
 vi.mock("../../../src/seo/routes.js", async (importOriginal) => {
   const actual = await importOriginal();
@@ -63,7 +67,7 @@ describe.each([
   it("MKT-19: one button, to the contact page, with the decided label", () => {
     renderHome(path);
 
-    const buttons = document.querySelectorAll(`#home .${buttonStyles.button}`);
+    const buttons = document.querySelectorAll("#home .c-btn");
     expect(buttons).toHaveLength(1);
     const button = buttons[0];
     expect(button.tagName).toBe("A");
@@ -79,7 +83,7 @@ describe.each([
 
     expect(document.querySelectorAll(`.${home.actions} a div`)).toHaveLength(0);
     const button = document.getElementById("button_h");
-    expect(button.className).toBe(`${buttonStyles.button} btn`);
+    expect(button.className).toBe("c-btn c-btn--primary");
     expect(button.children).toHaveLength(0);
     // The accessible name is the label only. (The closing call to action of
     // the page, MKT-03, reuses the label further down: look in the hero.)
@@ -94,11 +98,11 @@ describe.each([
     renderHome(path);
 
     const link = document.querySelector(
-      `#home a[href$="/portfolio"]:not(.${buttonStyles.button})`,
+      '#home a[href$="/portfolio"]:not(.c-btn)',
     );
     expect(link).not.toBeNull();
     expect(link.getAttribute("href")).toBe(portfolioHref);
-    expect(link.className).toBe(home.textLink);
+    expect(link.className).toBe("c-link");
     expect(normalise(link.textContent)).toBe(`${t("cta.secondary")} →`);
     // The arrow is decoration: the accessible name is the label.
     expect(link.querySelector("[aria-hidden='true']").textContent).toBe("→");
@@ -109,7 +113,7 @@ describe.each([
     renderHome(path);
 
     const button = document.getElementById("button_h");
-    const link = document.querySelector(`.${home.textLink}`);
+    const link = evidence();
     const note = document.querySelector(`.${home.note}`);
     expect(button.compareDocumentPosition(link)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -138,14 +142,12 @@ describe.each([
       ),
     ];
     expect(stops[0]).toBe(document.getElementById("button_h"));
-    expect(stops[1]).toBe(document.querySelector(`.${home.textLink}`));
+    expect(stops[1]).toBe(evidence());
 
     await user.tab();
     expect(document.activeElement).toBe(document.getElementById("button_h"));
     await user.tab();
-    expect(document.activeElement).toBe(
-      document.querySelector(`.${home.textLink}`),
-    );
+    expect(document.activeElement).toBe(evidence());
   });
 
   it("MKT-02 / MKT-16: lead, then the status line, then the turning line, then the proof line", () => {
@@ -214,7 +216,7 @@ describe.each([
       cta_id: "hero_contact",
     });
 
-    await user.click(document.querySelector(`.${home.textLink}`));
+    await user.click(evidence());
     expect(track).toHaveBeenLastCalledWith("cta_clicked", {
       cta_id: "hero_portfolio",
     });
