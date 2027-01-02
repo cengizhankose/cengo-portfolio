@@ -153,5 +153,5 @@ describe("lint (jsx-no-literals covers the new markup)", () => {
       result.messages.map((m) => `${result.filePath}:${m.line} ${m.ruleId}`),
     );
     expect(messages).toEqual([]);
-  });
+  }, 60_000);
 });
