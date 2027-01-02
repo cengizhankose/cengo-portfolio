@@ -1,6 +1,6 @@
 import { FaTrophy } from "react-icons/fa";
 import styles from "./portfolio.module.css";
-import { useT } from "../../i18n";
+import { useT, useUiLocale } from "../../i18n";
 import ExternalLink from "../../components/ExternalLink.jsx";
 import { PROJECT_IMAGE, projectSrc, projectSrcSet } from "./projectImage.js";
 import { projectLinkProps } from "./tracking.js";
@@ -31,6 +31,7 @@ export default function ProjectCard({
   eager = false,
 }) {
   const t = useT();
+  const locale = useUiLocale();
   const titleId = `project-${project.id}`;
   const image = project.image;
 
@@ -97,7 +98,7 @@ export default function ProjectCard({
             <li key={link.type}>
               <ExternalLink
                 className="c-link"
-                href={link.href}
+                href={link.hrefByLocale?.[locale] ?? link.href}
                 hrefLang={link.hreflang}
                 {...projectLinkProps(project.id, link.type, position)}
               >

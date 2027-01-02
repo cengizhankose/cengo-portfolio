@@ -84,4 +84,19 @@ export default [
     imageAlt:
       "Scanworth on the stream: the scanworth.app waitlist page, “Snap it. Price it. Sell it.”, beside the iOS Simulator showing Apple AirPods Max valued at 17,300 TL with similar sahibinden listings.",
   },
+  {
+    id: "motioncv",
+    title: "MotionCV — A CV turned into a 15-second video",
+    summary:
+      "A service that turns a PDF CV into a 15-second, 1080p motion-graphics video, optionally styled after a website the customer picks.",
+    problem:
+      "A PDF CV looks like every other one, and a video version normally takes a camera or an editor.",
+    built:
+      "Sole developer: Claude Code agents wrote the code to my briefs and I reviewed it. A Python standard-library server with SQLite takes the PDF and an optional style link, opens a Dodo Payments checkout and shows the finished video on a private order page, in English and Turkish. Claude Opus creates the video from the CV, and I check each one before I deliver it.",
+    result:
+      "Live with card payments since October 2026. The reel styled after phantom.com on the home page is real output, made from my own CV.",
+    cta: { demo: "Open MotionCV" },
+    imageAlt:
+      "MotionCV home page: “Turn your CV into a 15-second cinematic intro video”, two price cards and a sample reel that shows seven hackathon podiums.",
+  },
 ];

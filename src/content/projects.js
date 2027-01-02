@@ -39,7 +39,9 @@ import { deepFreeze } from "./define.js";
  *        files). A case without an image is a text case.
  * links  type: "repo" | "demo" | "post" | "case_study" (LINK_TYPES); the
  *        visible label is `cta.<type>` of the card text. `hreflang` is set
- *        when the target page is not in the site's language.
+ *        when the target page is not in the site's language. `hrefByLocale`
+ *        replaces `href` on the page of that language, for a target that has
+ *        its own page per language.
  */
 export const PROJECTS = deepFreeze([
   {
@@ -113,6 +115,28 @@ export const PROJECTS = deepFreeze([
         href: "https://www.youtube.com/watch?v=ffVTmuWrUWU&t=12290s",
         // The stream and the pitch are in Turkish.
         hreflang: "tr",
+      },
+    ],
+  },
+  {
+    id: "motioncv",
+    order: 5,
+    status: "live",
+    permission: { required: false },
+    year: 2026,
+    stack: ["Python", "SQLite", "Claude Code", "Claude Opus", "Dodo Payments"],
+    // Capture of the live site's English home page, paused on the reel made
+    // from the owner's own CV (the other reel came from a blank test PDF).
+    image: { name: "motioncv" },
+    links: [
+      {
+        type: "demo",
+        // noreferrer hides this site from MotionCV's own counter, so the
+        // address names the source.
+        href: "https://motioncv.cengizhankose.com/en?utm_source=portfolio",
+        hrefByLocale: {
+          tr: "https://motioncv.cengizhankose.com/?utm_source=portfolio",
+        },
       },
     ],
   },

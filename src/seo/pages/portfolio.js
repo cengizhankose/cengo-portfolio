@@ -19,13 +19,13 @@ export default {
   en: {
     title: buildTitle("Portfolio"),
     description:
-      "Selected work by Cengizhan Köse: SalesGym, AI sales practice on live video; Farmin, a DeFi yield aggregator; and a Claude effort-level comparison.",
+      "Selected work by Cengizhan Köse: SalesGym (AI sales practice), Farmin (DeFi yields), a Claude effort comparison, Scanworth and MotionCV (CV to video).",
     ...interim(),
   },
   tr: {
     title: buildTitle("Portfolyo"),
     description:
-      "Cengizhan Köse'nin seçili işleri: canlı videoda yapay zekâ ile satış provası SalesGym, DeFi getiri toplayıcı Farmin ve Claude effort karşılaştırması.",
+      "Cengizhan Köse'nin seçili işleri: SalesGym (satış provası), Farmin (DeFi getirileri), Claude effort karşılaştırması, Scanworth ve MotionCV (CV'den video).",
     ...interim(),
   },
 };

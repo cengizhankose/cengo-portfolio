@@ -64,4 +64,19 @@ export default [
     imageAlt:
       "Yayında Scanworth: scanworth.app bekleme listesi sayfası (“Snap it. Price it. Sell it.”) ve yanında iOS Simülatörü’nde 17.300 TL değer biçilen Apple AirPods Max ile sahibinden’deki benzer ilanlar.",
   },
+  {
+    id: "motioncv",
+    title: "MotionCV — CV’den 15 saniyelik video",
+    summary:
+      "PDF CV’yi 15 saniyelik, 1080p bir motion graphics videoya çeviren hizmet; video, müşterinin seçtiği bir sitenin stilini alabiliyor.",
+    problem:
+      "PDF CV’ler birbirine benziyor; videosunu yapmak ise normalde kamera ya da kurgu bilgisi istiyor.",
+    built:
+      "Tek geliştirici benim: kodu brief’lerimle Claude Code agent’larına yazdırdım ve inceledim. Python standart kütüphanesi ve SQLite ile çalışan sunucu PDF’i ve isteğe bağlı stil linkini alıyor, Dodo Payments ile ödeme açıyor, biten videoyu kişiye özel sipariş sayfasında gösteriyor; site Türkçe ve İngilizce. Videoyu CV’den Claude Opus üretiyor, her birini teslimden önce ben kontrol ediyorum.",
+    result:
+      "Ekim 2026’dan beri kartla ödemeye açık. Ana sayfadaki phantom.com stilli video gerçek çıktı, kendi CV’mden üretildi.",
+    cta: { demo: "MotionCV’yi aç" },
+    imageAlt:
+      "MotionCV’nin İngilizce ana sayfası: “Turn your CV into a 15-second cinematic intro video” başlığı, iki fiyat kartı ve yedi hackathon podyumunu gösteren örnek video.",
+  },
 ];

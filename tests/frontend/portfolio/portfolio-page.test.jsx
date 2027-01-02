@@ -69,7 +69,7 @@ describe.each([
     );
   });
 
-  it("shows exactly the four featured cases in order (FE-04, DSG-08, ANL-11)", () => {
+  it("shows exactly the five featured cases in order (FE-04, DSG-08, ANL-11)", () => {
     renderPage(path);
 
     expect(cards().map((card) => card.dataset.projectId)).toEqual([
@@ -77,9 +77,10 @@ describe.each([
       "farmin",
       "effort_lab",
       "scanworth",
+      "motioncv",
     ]);
     // The page has no other data-project-id carrier.
-    expect(document.querySelectorAll("[data-project-id]")).toHaveLength(4);
+    expect(document.querySelectorAll("[data-project-id]")).toHaveLength(5);
   });
 
   it("every case has an h2, a summary, problem / what I built / result, tags and a real link", () => {
@@ -119,6 +120,18 @@ describe.each([
         card.querySelectorAll(`.${portfolioStyles.cardTags} li`).length,
       ).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("a case whose target has a page per language links to the page's own language", () => {
+    renderPage(path);
+
+    const card = document.querySelector('[data-project-id="motioncv"]');
+    expect(within(card).getByRole("link").getAttribute("href")).toBe(
+      {
+        en: "https://motioncv.cengizhankose.com/en?utm_source=portfolio",
+        tr: "https://motioncv.cengizhankose.com/?utm_source=portfolio",
+      }[locale],
+    );
   });
 
   it("the badge is on the two podium cases only (DSG-08 criterion 4)", () => {
@@ -373,6 +386,10 @@ describe.each([
         "project_clicked",
         { project_id: "scanworth", link_type: "demo", position: 4 },
       ],
+      [
+        "project_clicked",
+        { project_id: "motioncv", link_type: "demo", position: 5 },
+      ],
       // One per evidence link of the shown podiums (#awards), in tile order,
       // with the link's place in its tile.
       ...content.awards
@@ -383,22 +400,22 @@ describe.each([
             {
               project_id: "hackathon_archive",
               link_type: "post",
-              position: 5,
+              position: 6,
               link_index: index + 1,
             },
           ]),
         ),
       [
         "project_clicked",
-        { project_id: "voxly", link_type: "repo", position: 6 },
+        { project_id: "voxly", link_type: "repo", position: 7 },
       ],
       [
         "project_clicked",
-        { project_id: "road_to_doomsday", link_type: "repo", position: 7 },
+        { project_id: "road_to_doomsday", link_type: "repo", position: 8 },
       ],
       [
         "project_clicked",
-        { project_id: "bubble_writer", link_type: "repo", position: 8 },
+        { project_id: "bubble_writer", link_type: "repo", position: 9 },
       ],
     ]);
     expect(track).toHaveBeenCalledTimes(sent.length);
