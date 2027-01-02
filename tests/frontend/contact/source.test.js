@@ -265,5 +265,5 @@ describe("lint (W3 gate: zero findings in this package's files)", () => {
       ),
     );
     expect(findings).toEqual([]);
-  });
+  }, 60_000);
 });

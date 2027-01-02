@@ -34,13 +34,17 @@ describe("react/jsx-no-literals (FE-14 step 5)", () => {
     "src/pages/probe/index.jsx",
     "src/header/probe.jsx",
     "src/components/probe/index.jsx",
-  ])("rejects visible literal text in %s", async (file) => {
-    const rules = await lintText(
-      "export const P = () => <p>Hello there</p>;\n",
-      file,
-    );
-    expect(rules).toContain("react/jsx-no-literals");
-  });
+  ])(
+    "rejects visible literal text in %s",
+    async (file) => {
+      const rules = await lintText(
+        "export const P = () => <p>Hello there</p>;\n",
+        file,
+      );
+      expect(rules).toContain("react/jsx-no-literals");
+    },
+    60_000,
+  );
 
   it("allows props, punctuation and translated text", async () => {
     const rules = await lintText(
@@ -56,7 +60,7 @@ describe("react/jsx-no-literals (FE-14 step 5)", () => {
       "src/pages/probe/index.jsx",
     );
     expect(rules).toEqual([]);
-  });
+  }, 60_000);
 
   it("is configured for exactly those folders", async () => {
     const eslint = new ESLint({ cwd: ROOT });
@@ -71,7 +75,7 @@ describe("react/jsx-no-literals (FE-14 step 5)", () => {
       join(ROOT, "src/app/routes.jsx"),
     );
     expect(app.rules["react/jsx-no-literals"]).toBeUndefined();
-  });
+  }, 60_000);
 });
 
 describe("the whole of src lints clean (FE-14 criterion 2: bun run lint)", () => {

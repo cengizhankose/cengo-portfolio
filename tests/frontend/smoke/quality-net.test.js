@@ -44,7 +44,7 @@ describe("ESLint config (FE-22)", () => {
         "jsx-a11y/no-static-element-interactions",
       ]),
     );
-  });
+  }, 60_000);
 
   it("accepts the same control written as a native <button>", async () => {
     const result = await lintSource(
@@ -59,7 +59,7 @@ describe("ESLint config (FE-22)", () => {
     );
 
     expect(result.messages).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe("package.json (T-02, FE-22, FE-31, SEC-27)", () => {

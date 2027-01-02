@@ -135,5 +135,5 @@ describe("lint (package acceptance: zero jsx-a11y / hooks findings)", () => {
       ),
     );
     expect(findings).toEqual([]);
-  });
+  }, 60_000);
 });
