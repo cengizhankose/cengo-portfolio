@@ -17,14 +17,15 @@
  *         (names, widths and version come from src/pages/home/heroImage.js,
  *         the same module the home page's <picture> reads)
  *   portfolio-salesgym | portfolio-farmin | portfolio-effort-lab |
- *   portfolio-scanworth
+ *   portfolio-scanworth | portfolio-motioncv
  *         scripts/images/sources/projects/<name>.jpg -> public/img/projects/
  *         <name>-v1-{480,800,1280}.{avif,webp}, cropped to 16:10, each file
  *         at most 150 KB (FE-04, DSG-08; names, widths and the budget come
  *         from src/pages/portfolio/projectImage.js). The masters are 1280x800
  *         crops of the projects' own README screenshots (SalesGym, Farmin),
- *         of the live comparison site (Effort Lab), W13, and of a frame of
- *         the Komünite live stream (Scanworth; source in src/content/projects.js).
+ *         of the live comparison site (Effort Lab), W13, of a frame of the
+ *         Komünite live stream (Scanworth; source in src/content/projects.js)
+ *         and of the live site's English home page (MotionCV).
  *   award-<name>  (one per record with an image in src/content/awards.js)
  *         scripts/images/sources/awards/<name>.jpg -> public/img/awards/
  *         <name>-v1-{320,640}.{avif,webp} (or the record's own widths),
@@ -173,6 +174,7 @@ export const PRESETS: Readonly<Record<string, ResponsiveSpec>> = Object.freeze({
   "portfolio-farmin": coverPreset("farmin"),
   "portfolio-effort-lab": coverPreset("effort_lab"),
   "portfolio-scanworth": coverPreset("scanworth"),
+  "portfolio-motioncv": coverPreset("motioncv"),
   ...AWARD_PRESETS,
   hero: {
     source: "scripts/images/sources/cengizhan-kose.jpg",

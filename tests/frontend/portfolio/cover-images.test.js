@@ -45,6 +45,7 @@ const COVERS = {
   "portfolio-farmin": "farmin",
   "portfolio-effort-lab": "effort-lab",
   "portfolio-scanworth": "scanworth",
+  "portfolio-motioncv": "motioncv",
 };
 
 let root;
@@ -327,6 +328,7 @@ describe("the command line (W6 review handoff)", () => {
         "hero",
         "portfolio-effort-lab",
         "portfolio-farmin",
+        "portfolio-motioncv",
         "portfolio-scanworth",
         "portfolio-salesgym",
         ...PODIUMS.map((record) => `award-${record.image.name}`),

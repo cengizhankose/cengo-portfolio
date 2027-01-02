@@ -55,6 +55,7 @@ export const FEATURED_PROJECT_IDS = Object.freeze([
   "farmin",
   "effort_lab",
   "scanworth",
+  "motioncv",
 ]);
 
 /**

@@ -44,19 +44,20 @@ describe("registry shape (FE-04 step 12 e, ANL-11 criterion 2)", () => {
     expect(PROJECT_IDS).toContain(HACKATHON_ARCHIVE.id);
   });
 
-  it("publishes the four featured cases in the agreed order", () => {
-    // K-12: SalesGym, Farmin (+ reset), Effort Lab, then Scanworth. The
+  it("publishes the five featured cases in the agreed order", () => {
+    // K-12: SalesGym, Farmin (+ reset), Effort Lab, Scanworth, then MotionCV. The
     // analytics id of Effort Lab is effort_lab (underscore), as in events.js.
     expect(published.map((project) => project.id)).toEqual([
       "salesgym",
       "farmin",
       "effort_lab",
       "scanworth",
+      "motioncv",
     ]);
     expect(published.map((project) => project.id)).toEqual([
       ...FEATURED_PROJECT_IDS,
     ]);
-    expect(published.map((project) => project.order)).toEqual([1, 2, 3, 4]);
+    expect(published.map((project) => project.order)).toEqual([1, 2, 3, 4, 5]);
     expect(hasPublishedCases()).toBe(true);
   });
 
@@ -304,8 +305,14 @@ describe("links (ANL-11 criterion 4, MKT-01)", () => {
     expect(links.length).toBeGreaterThanOrEqual(5);
     for (const link of links) {
       expect(LINK_TYPES, `${link.id} ${link.href}`).toContain(link.type);
-      expect(link.href).toMatch(/^https:\/\/[a-z0-9.-]+(\/|$)/i);
-      expect(link.href).not.toMatch(/#$|picsum|localhost/);
+      const byLocale = link.hrefByLocale ?? {};
+      for (const locale of Object.keys(byLocale)) {
+        expect(LANGS, `${link.id} ${locale}`).toContain(locale);
+      }
+      for (const href of [link.href, ...Object.values(byLocale)]) {
+        expect(href).toMatch(/^https:\/\/[a-z0-9.-]+(\/|$)/i);
+        expect(href).not.toMatch(/#$|picsum|localhost/);
+      }
     }
   });
 
@@ -388,6 +395,7 @@ describe("images (DSG-08 criterion 3, FE-04 step 9)", () => {
       "farmin",
       "effort-lab",
       "scanworth",
+      "motioncv",
     ]);
     for (const { image } of published) {
       const master = `scripts/images/sources/projects/${image.name}.jpg`;
